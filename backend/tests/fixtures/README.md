@@ -161,3 +161,20 @@ uv run --directory backend pytest -q tests/test_catalog_table_removal.py
   links, the repeated `CS3213`/`CITS3301` pair, and sequence value 152.
 - After loading that SQL, the eight core tables matched `core_dataset.json` in
   both ID and natural-key comparison modes, including sequence state.
+
+## Release regression assets
+
+The following frozen assets were copied byte-for-byte from the preserved
+`.specify/` planning archive. Tests and verification tools use these tracked
+copies so a clean checkout does not require ignored planning directories.
+
+| File | Original archive path | Purpose |
+| --- | --- | --- |
+| `json-api-baseline.json` | `supabase-migration/baseline-responses.json` | Pre-migration JSON API responses |
+| `postgres-api-baseline.json` | `remove-catalog-tables/baseline-responses.json` | PostgreSQL API responses before metadata removal |
+| `openapi.yaml` | `contracts/openapi.yaml` | Frozen API contract |
+| `cleanup/nusmods.json` | `supabase-cleanup/nusmods.json` | Captured official module titles, credits, and listing status |
+| `cleanup/locations.json` | `supabase-cleanup/locations.json` | Reviewed university locations with source URLs |
+
+These assets are historical expectations, not generated from the current app
+during tests. Do not overwrite them merely to make a failing test pass.
