@@ -1,7 +1,8 @@
 /* Centred frame for the faculty and geographic controls. */
 .controls {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: start;
   gap: 24px;
   width: min(900px, 100%);
   margin: 0 auto;
@@ -9,6 +10,44 @@
 
 .controls :global(.combo-wrap) {
   max-width: none;
+}
+
+.controls :global(.faculty-field) {
+  min-width: 0;
+}
+
+.controls :global(.geo-filters) {
+  display: grid;
+  grid-column: span 3;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.controls :global(.geo-filters):only-child {
+  grid-column: 1 / -1;
+}
+
+/* Keep control names available to screen readers without visible headings. */
+.controls :global(.label-text) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (max-width: 650px) {
+  .controls,
+  .controls :global(.geo-filters) {
+    grid-template-columns: 1fr;
+  }
+
+  .controls :global(.geo-filters) {
+    grid-column: 1;
+  }
 }
 
 /* One column on mobile; the breakpoints below widen the row. */
@@ -127,6 +166,7 @@
 }
 
 .name {
+  color: var(--primary);
   margin: 0;
   font-size: 1.125rem;
   font-weight: 500;
