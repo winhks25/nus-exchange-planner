@@ -75,6 +75,15 @@ Use a dedicated read-only login with the existing `catalog_reader` permissions a
 
 There is no JSON runtime or fallback. Missing `DATABASE_URL` fails startup; database outages return 503. Checked-in source JSON remains only for import tooling and historical test fixtures. Automated tests seed disposable local PostgreSQL databases and never use the developer's Supabase connection.
 
+## Production CORS
+
+In Vercel, the `nus-exchange-planner-api` project's **Production** environment
+uses `CORS_ORIGINS=https://nus-exchange-planner-web.vercel.app`. This is the web
+project's production origin, with no trailing slash. Update this setting when
+the website's production domain changes, then redeploy the API for the new
+value to take effect. Local development keeps `http://localhost:3000` in the
+ignored `backend/.env` file.
+
 ## Tests & Checks
 
 ```sh
