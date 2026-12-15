@@ -2,11 +2,13 @@
 
 import json
 from pathlib import Path
+from shutil import copytree
 from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
 
+from app.catalog import DATA_ROOT, MANIFEST
 from app.main import create_app
 from app.repositories.json_catalog import JsonCatalogRepository
 from app.repositories.postgres_catalog import PostgresCatalogRepository
@@ -52,10 +54,15 @@ def expected_catalog() -> ExpectedCatalog:
 
 
 @pytest.fixture(scope="session")
-def json_client() -> TestClient:
-    """Serve the frozen JSON catalog through the public API."""
+def json_client(tmp_path_factory: pytest.TempPathFactory) -> TestClient:
+    """Serve the pre-enrichment snapshot used by the independent preview seed."""
 
-    with TestClient(create_app(settings=Settings(catalog_backend="json"))) as client:
+    root = tmp_path_factory.mktemp("historical-json") / "data"
+    copytree(DATA_ROOT, root, ignore=lambda directory, names: ["catalog-metadata.json"])
+    # Optional filter/location metadata was added after this migration baseline.
+    # Its behavior is covered separately in test_json_repository.py.
+
+    with TestClient(create_app(repository=JsonCatalogRepository(root, MANIFEST))) as client:
         yield client
 
 
