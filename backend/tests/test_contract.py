@@ -19,7 +19,7 @@ def resolve(schema: dict, document: dict) -> dict:
 
 def test_generated_openapi_matches_contract():
     contract = yaml.safe_load(
-        (Path(__file__).resolve().parents[2] / "plan/contracts/openapi.yaml").read_text()
+        (Path(__file__).resolve().parent / "fixtures/openapi.yaml").read_text()
     )
     generated = app.openapi()
     recommendation_fields = {

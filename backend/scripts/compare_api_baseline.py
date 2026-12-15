@@ -21,7 +21,7 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_BASELINE = (
-    REPO_ROOT / "plan" / "remove-catalog-tables" / "baseline-responses.json"
+    REPO_ROOT / "backend/tests/fixtures/postgres-api-baseline.json"
 )
 DEFAULT_REPORT = (
     REPO_ROOT / "plan" / "remove-catalog-tables" / "post-delete-validation.md"

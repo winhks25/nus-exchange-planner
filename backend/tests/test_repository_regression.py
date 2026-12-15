@@ -18,10 +18,7 @@ from scripts.verify_catalog import ExpectedCatalog
 pytestmark = pytest.mark.regression
 
 BASELINE_PATH = (
-    Path(__file__).resolve().parents[2]
-    / "plan"
-    / "supabase-migration"
-    / "baseline-responses.json"
+    Path(__file__).resolve().parent / "fixtures/json-api-baseline.json"
 )
 
 # These four degree/university pairs change only because of reviewed repairs.

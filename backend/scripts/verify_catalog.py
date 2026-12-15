@@ -49,7 +49,7 @@ from scripts.snapshot_core_data import (
 )
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-BASELINE_PATH = REPO_ROOT / "plan" / "supabase-migration" / "baseline-responses.json"
+BASELINE_PATH = REPO_ROOT / "backend/tests/fixtures/json-api-baseline.json"
 DEFAULT_OUTPUT = REPO_ROOT / "plan" / "supabase-migration" / "api-validation.md"
 DEFAULT_PERFORMANCE_OUTPUT = REPO_ROOT / "plan" / "supabase-migration" / "performance.md"
 

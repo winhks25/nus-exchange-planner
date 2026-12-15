@@ -14,7 +14,7 @@ from scripts.catalog_seed import seed_preview
 from scripts.cleanup_catalog import cleanup_sql
 from scripts.snapshot_core_data import read_snapshot
 
-EVIDENCE = Path(__file__).resolve().parents[2] / "plan/supabase-cleanup"
+EVIDENCE = Path(__file__).resolve().parent / "fixtures/cleanup"
 
 # Reproduce the completed changes, rather than mocking SQL query results.
 COMPLETED_SQL = """

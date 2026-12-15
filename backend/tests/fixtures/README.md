@@ -86,7 +86,7 @@ It performs these checks and aborts instead of writing fixtures on failure:
 3. Compares the eight core tables in natural-key mode; generated IDs and
    sequence state are ignored for this independent-seed check.
 4. Compares every API-visible degree/university mapping count with
-   `plan/remove-catalog-tables/baseline-responses.json`.
+   `backend/tests/fixtures/postgres-api-baseline.json`.
 5. Confirms the repaired `CS3264` mapping keeps the reviewed title and partner
    units of `0.50`.
 6. Adds the intentional duplicate mapping and source row, updates the batch
