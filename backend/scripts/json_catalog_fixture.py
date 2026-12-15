@@ -1,13 +1,13 @@
-"""Repository adapter for the frozen JSON catalog used during migration."""
+"""Historical JSON fixture for import verification and tests; never used by the app."""
 
 from pathlib import Path
 
 from pydantic import BaseModel, Field, ValidationError
 
-from ..catalog import DATA_ROOT, MANIFEST, Catalog, load_catalog
-from ..catalog import CatalogUnavailable as SourceUnavailable
-from ..matching import compare_rows, count_distinct_nus_modules, count_partner_modules
-from ..models import (
+from app.catalog import DATA_ROOT, MANIFEST, Catalog, load_catalog
+from app.catalog import CatalogUnavailable as SourceUnavailable
+from app.matching import compare_rows, count_distinct_nus_modules, count_partner_modules
+from app.models import (
     CatalogResponse,
     DegreeOption,
     FacultyOption,
@@ -15,14 +15,16 @@ from ..models import (
     RecommendationsResponse,
     UniversityOption,
 )
-from ..recommendations import rank_universities
-from .base import CATALOG_UNAVAILABLE_MESSAGE, CatalogUnavailable, UnknownSelection
+from app.recommendations import rank_universities
+from app.repositories.base import CATALOG_UNAVAILABLE_MESSAGE, CatalogUnavailable, UnknownSelection
 
 
 class LocationMetadata(BaseModel):
     country: str
     city: str | None = None
     continent: str | None = None
+    image: str | None = None
+    image_attribution: str | None = None
 
 
 class CatalogMetadata(BaseModel):
@@ -118,10 +120,23 @@ def _catalog_response(catalog: Catalog, metadata: CatalogMetadata) -> CatalogRes
                 continent=metadata.university_locations[item.name].continent
                 if item.name in metadata.university_locations else None,
                 faculty_ids=[],
-                image=None,
+                image=metadata.university_locations[item.name].image
+                if item.name in metadata.university_locations else None,
                 website=None,
-                image_attribution=None,
+                image_attribution=metadata.university_locations[item.name].image_attribution
+                if item.name in metadata.university_locations else None,
             )
             for item in catalog.universities
         ],
     )
+
+
+def create_json_app(data_root: Path = DATA_ROOT, manifest: Path = MANIFEST):
+    """Inject the historical fixture explicitly into API regression tests."""
+    from app.main import _UnavailableRepository, create_app
+
+    try:
+        repository = JsonCatalogRepository(data_root, manifest)
+    except CatalogUnavailable:
+        repository = _UnavailableRepository()
+    return create_app(repository=repository)

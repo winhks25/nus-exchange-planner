@@ -42,7 +42,7 @@ def evidence():
 def test_completed_cleanup_and_enrichment_through_api(database):
     seed_preview(database, build_preview())
     database.execute(COMPLETED_SQL)
-    settings = Settings(catalog_backend="postgres", database_url=database.reader_url)
+    settings = Settings(database_url=database.reader_url)
     with TestClient(create_app(settings=settings)) as client:
         catalog = client.get("/api/v1/catalog")
         assert catalog.status_code == 200

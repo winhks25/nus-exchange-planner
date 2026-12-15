@@ -10,10 +10,10 @@ from fastapi.testclient import TestClient
 
 from app.catalog import DATA_ROOT, MANIFEST
 from app.main import create_app
-from app.repositories.json_catalog import JsonCatalogRepository
 from app.repositories.postgres_catalog import PostgresCatalogRepository
 from app.settings import PoolSettings, Settings
 from scripts.catalog_preview import build_preview
+from scripts.json_catalog_fixture import JsonCatalogRepository, create_json_app
 from scripts.postgres_validation import DatabaseTarget
 from scripts.verify_catalog import ExpectedCatalog
 
@@ -62,7 +62,7 @@ def json_client(tmp_path_factory: pytest.TempPathFactory) -> TestClient:
     # Optional filter/location metadata was added after this migration baseline.
     # Its behavior is covered separately in test_json_repository.py.
 
-    with TestClient(create_app(repository=JsonCatalogRepository(root, MANIFEST))) as client:
+    with TestClient(create_json_app(root, MANIFEST)) as client:
         yield client
 
 
@@ -71,7 +71,6 @@ def postgres_client(published_catalog: DatabaseTarget) -> TestClient:
     """Serve a real importer publication through the read-only runtime role."""
 
     settings = Settings(
-        catalog_backend="postgres",
         database_url=published_catalog.reader_url,
         pool=PoolSettings(timeout=2),
     )

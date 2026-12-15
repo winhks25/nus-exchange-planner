@@ -4,8 +4,8 @@ from collections.abc import Iterator
 import psycopg
 import pytest
 
-# Keep legacy fixture tests on JSON even when the developer shell targets a real database.
-os.environ["CATALOG_BACKEND"] = "json"
+# Tests use explicit fixtures and disposable databases, never developer credentials.
+os.environ.pop("CATALOG_BACKEND", None)
 os.environ.pop("DATABASE_URL", None)
 
 from scripts.catalog_preview import build_preview
@@ -72,7 +72,7 @@ def repository(database: DatabaseTarget):
     from app.repositories.postgres_catalog import PostgresCatalogRepository
     from app.settings import Settings
 
-    settings = Settings(catalog_backend="postgres", database_url=database.reader_url)
+    settings = Settings(database_url=database.reader_url)
     adapter = PostgresCatalogRepository(settings)
     adapter.startup()
     yield adapter

@@ -1,11 +1,5 @@
 import { expect, test } from "@playwright/test";
 
-// These assertions require the core-seeded PostgreSQL server.
-test.skip(
-  process.env.TEST_CATALOG_BACKEND !== "postgres",
-  "database regression suite runs with TEST_CATALOG_BACKEND=postgres",
-);
-
 const CS_TORONTO = {
   degree: "Computer Science",
   university: "University of Toronto",

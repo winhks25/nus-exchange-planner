@@ -2,15 +2,6 @@ import { defineConfig, devices } from "@playwright/test";
 
 const LOCAL_HOSTS = new Set(["127.0.0.1", "localhost", "::1"]);
 
-// Reject accidental remote targets before Playwright starts any server.
-function validatedBackend(): "json" | "postgres" {
-  const backend = (process.env.TEST_CATALOG_BACKEND ?? "json").trim().toLowerCase();
-  if (backend !== "json" && backend !== "postgres") {
-    throw new Error("TEST_CATALOG_BACKEND must be json or postgres");
-  }
-  return backend;
-}
-
 function validatedDatabaseUrl(): string {
   const value = process.env.TEST_DATABASE_URL?.trim();
   if (!value) return "";
@@ -30,11 +21,10 @@ function validatedDatabaseUrl(): string {
   return value;
 }
 
-const backend = validatedBackend();
 const databaseUrl = validatedDatabaseUrl();
 const backendEnvironment = {
   CORS_ORIGINS: "http://127.0.0.1:18766",
-  CATALOG_BACKEND: backend,
+  CATALOG_BACKEND: "postgres",
   DATABASE_URL: databaseUrl,
   DB_POOL_MIN_SIZE: "0",
   DB_POOL_MAX_SIZE: "4",
@@ -42,13 +32,12 @@ const backendEnvironment = {
 };
 
 const backendCommand =
-  backend === "postgres" && !databaseUrl
+  !databaseUrl
     ? "uv run --directory ../backend python -m scripts.serve_catalog_api --host 127.0.0.1 --port 18765"
-    : "uv run --directory ../backend uvicorn app.main:app --host 127.0.0.1 --port 18765";
+    : "uv run --directory ../backend uvicorn app.main:create_app --factory --host 127.0.0.1 --port 18765";
 
 export default defineConfig({
   testDir: "./tests",
-  testIgnore: backend === "json" ? /database-regression\.spec\.ts/ : undefined,
   timeout: 30000,
   use: {
     ...devices["Desktop Chrome"],

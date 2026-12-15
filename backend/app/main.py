@@ -2,13 +2,11 @@ import logging
 import os
 from collections.abc import Callable
 from contextlib import asynccontextmanager
-from pathlib import Path
 from typing import TypeVar
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
-from .catalog import DATA_ROOT, MANIFEST
 from .models import (
     CatalogResponse,
     ErrorResponse,
@@ -21,7 +19,6 @@ from .repositories.base import (
     CatalogUnavailable,
     UnknownSelection,
 )
-from .repositories.json_catalog import JsonCatalogRepository
 from .repositories.postgres_catalog import PostgresCatalogRepository
 from .settings import Settings
 
@@ -48,28 +45,13 @@ class _UnavailableRepository:
         raise CatalogUnavailable(CATALOG_UNAVAILABLE_MESSAGE)
 
 
-def build_repository(
-    settings: Settings, data_root: Path = DATA_ROOT, manifest: Path = MANIFEST
-) -> CatalogRepository:
-    """Select one storage adapter from explicit configuration."""
-
-    if settings.catalog_backend == "postgres":
-        return PostgresCatalogRepository(settings)
-    try:
-        return JsonCatalogRepository(data_root, manifest)
-    except CatalogUnavailable as exc:
-        LOG.error("JSON catalog unavailable: %s", exc)
-        return _UnavailableRepository()
-
-
 def create_app(
-    data_root: Path = DATA_ROOT,
-    manifest: Path = MANIFEST,
     settings: Settings | None = None,
     repository: CatalogRepository | None = None,
 ) -> FastAPI:
-    active_settings = settings if settings is not None else Settings.from_env()
-    active_repository = repository or build_repository(active_settings, data_root, manifest)
+    active_repository = repository if repository is not None else PostgresCatalogRepository(
+        settings if settings is not None else Settings.from_env()
+    )
 
     @asynccontextmanager
     async def lifespan(application: FastAPI):
@@ -140,6 +122,3 @@ def create_app(
         return repository_call(lambda: app.state.repository.mappings(degree, uni))
 
     return app
-
-
-app = create_app()

@@ -96,7 +96,7 @@ SUPABASE_ACCESS_TOKEN=<owner-token> \
 
 The schema enhancements are strictly additive. If roll-forward is blocked:
 1. **Frontend fallback**: The UI renders gracefully with missing metadata (`null` image/website/faculty links).
-2. **Backend fallback**: Set `CATALOG_BACKEND=json` in backend environment variables to revert instantaneously to the frozen JSON snapshot without dropping any database tables.
+2. **Backend recovery**: Restore database connectivity or roll back the backend deployment. The application has no JSON fallback.
 3. **Database recovery**: Since no core tables were dropped or modified destructively, existing recommendation calculations and mapping queries remain 100% operational. Detailed recovery steps are in [`plan/exchange-enhancements/migration-validation.md`](../plan/exchange-enhancements/migration-validation.md).
 
 ## Catalog data maintenance
@@ -175,18 +175,11 @@ The 3 quarantined Toronto rows that lacked official NUS codes remain excluded fr
 repository planning documentation (`plan/supabase-migration/repair-report.md`
 and `data-deltas.md`). The database itself stores only clean, normalized core entities.
 
-## Runtime source and mode switches
+## Runtime data source
 
-The production backend uses `CATALOG_BACKEND=postgres` with a server-only
-`DATABASE_URL` for `catalog_reader`. On startup or first query, the backend
-verifies core readiness: at least one degree, at least one university, and no
-null `full_title` in degrees.
+The backend always uses PostgreSQL with a server-only `DATABASE_URL` for a login with `catalog_reader` permissions. Local development also requires a read-only Supabase connection in ignored `backend/.env`. Do not place this connection in frontend environment variables.
 
-A database failure or readiness failure returns a sanitized 503; it never falls
-back to JSON automatically. To roll back, set `CATALOG_BACKEND=json`, remove
-`DATABASE_URL`, and redeploy the backend. JSON mode serves the frozen snapshot
-in `data/`. Detailed rollback and recovery procedures are in
-[recovery guide](../plan/remove-catalog-tables/recovery.md).
+On startup or first query, the backend verifies core readiness: at least one degree, at least one university, and no null `full_title` in degrees. A database or readiness failure returns a sanitized 503. Missing `DATABASE_URL` fails startup. JSON mode and rollback are no longer available; source JSON is retained only for import and historical verification tooling.
 
 ## Runtime role credentials
 

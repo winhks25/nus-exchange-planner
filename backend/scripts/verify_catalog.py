@@ -31,6 +31,7 @@ from app.repositories.base import CATALOG_UNAVAILABLE_MESSAGE
 from app.settings import PoolSettings, Settings
 from scripts.catalog_preview import build_preview
 from scripts.catalog_seed import seed_preview
+from scripts.json_catalog_fixture import create_json_app
 from scripts.measure_catalog_performance import (
     collect_evidence,
     enlarge,
@@ -522,7 +523,6 @@ def verify_null_serialization(cluster: PostgresCluster) -> list[Check]:
     try:
         database.execute(EDGE_CASE_SQL)
         settings = Settings(
-            catalog_backend="postgres",
             database_url=database.url,
             pool=PoolSettings(timeout=2),
         )
@@ -1213,9 +1213,8 @@ def main(argv: list[str] | None = None) -> int:
         if args.seed or cluster is not None:
             seed_preview(database, preview)
 
-        json_app = create_app(settings=Settings(catalog_backend="json"))
+        json_app = create_json_app()
         postgres_settings = Settings(
-            catalog_backend="postgres",
             database_url=database.url,
             pool=PoolSettings(timeout=2),
         )

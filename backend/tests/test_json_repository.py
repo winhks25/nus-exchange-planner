@@ -4,7 +4,7 @@ from pathlib import Path
 import pytest
 
 from app.repositories.base import CatalogUnavailable, UnknownSelection
-from app.repositories.json_catalog import JsonCatalogRepository
+from scripts.json_catalog_fixture import JsonCatalogRepository, create_json_app
 
 
 @pytest.fixture
@@ -108,3 +108,19 @@ def test_invalid_metadata_fails_closed(repository, tmp_path):
     }))
     with pytest.raises(CatalogUnavailable):
         JsonCatalogRepository(data, tmp_path / "manifest.json")
+
+
+def test_local_api_exposes_reviewed_public_photos_with_attribution():
+    from fastapi.testclient import TestClient
+
+    response = TestClient(create_json_app()).get("/api/v1/catalog")
+    assert response.status_code == 200
+    universities = response.json()["universities"]
+    assert len(universities) == 5
+    toronto = next(u for u in universities if u["name"] == "University of Toronto")
+    assert toronto["image"].endswith("/university-images/universities/2.jpg")
+    for university in universities:
+        assert university["image"].startswith(
+            "https://wydziozsjibkvpgphpia.supabase.co/storage/v1/object/public/"
+        )
+        assert university["image_attribution"]

@@ -4,7 +4,7 @@ Plan your NUS exchange semester without the guesswork. NUS Exchange Planner is a
 
 ## Description
 
-The planner answers two questions every exchange student asks: *where can I go?* and *what does my degree actually require there?*. It pairs a curated catalog of NUS exchange partners with their course mappings, presented through three focused views — a recommendation engine ranked by module coverage, a browsable partner directory, and a detailed, deep-linkable mappings page. The app is read-only by design: it surfaces verified catalog data and never invents missing course titles, units, or locations.
+The planner answers two questions every exchange student asks: _where can I go?_ and _what does my degree actually require there?_. It pairs a curated catalog of NUS exchange partners with their course mappings, presented through three focused views — a recommendation engine ranked by module coverage, a browsable partner directory, and a detailed, deep-linkable mappings page. The app is read-only by design: it surfaces verified catalog data and never invents missing course titles, units, or locations.
 
 ## Tech Stack
 
@@ -36,7 +36,7 @@ The planner answers two questions every exchange student asks: *where can I go?*
 
 ## Getting Started
 
-Local development runs the frontend and backend together. The backend serves the checked-in JSON snapshot by default, so **no database credentials are required to run locally**.
+Local development runs the frontend and backend together. The backend reads the live Supabase catalog through a read-only PostgreSQL connection. Set `DATABASE_URL` in `backend/.env` before starting the app.
 
 ### Prerequisites
 
@@ -50,6 +50,7 @@ uv sync --directory backend
 npm ci --prefix frontend
 cp backend/.env.example backend/.env
 cp frontend/.env.example frontend/.env.local
+# Set DATABASE_URL in backend/.env to your read-only Supabase connection.
 ./dev
 ```
 
@@ -62,16 +63,17 @@ From then on, a single `./dev` command starts both servers (the API stops automa
 
 The API runs on port `8001` to avoid clashing with the frontend's dev server. Configuration lives in the ignored `backend/.env` and `frontend/.env.local` files:
 
-| Variable | Purpose |
-| --- | --- |
-| `CATALOG_BACKEND` | `json` (default, no DB) or `postgres` (requires `DATABASE_URL`). Local defaults to `json`. |
-| `DATABASE_URL` | Read-only `catalog_reader` connection string. Only needed for `postgres` mode. |
-| `CORS_ORIGINS` | Comma-separated list of exact frontend origins (no trailing slash). |
-| `NEXT_PUBLIC_API_BASE_URL` | Backend origin, without `/api/v1`. |
+| Variable                   | Purpose                                                                                    |
+| -------------------------- | ------------------------------------------------------------------------------------------ |
+| `DATABASE_URL`             | Required server-only Supabase connection with read-only catalog permissions.             |
+| `CORS_ORIGINS`             | Comma-separated list of exact frontend origins (no trailing slash).                        |
+| `NEXT_PUBLIC_API_BASE_URL` | Backend origin, without `/api/v1`.                                                         |
 
 ### Using the database locally
 
-The default JSON snapshot means contributors can run the full app without any database access. To exercise the PostgreSQL backend locally, use a disposable seeded database rather than pointing a developer shell at Supabase. Production connects to the real Supabase catalog through the read-only runtime role; administrative SQL migrations and data maintenance use separate credentials that are never shared with the runtime.
+Use a dedicated read-only login with the existing `catalog_reader` permissions and the transaction pooler connection from Supabase's Connect dialog. Store the URL only in ignored `backend/.env`, never in a frontend environment variable. The app reads university details, official websites, image URLs, degrees, and mappings directly from Supabase on API requests. The browser downloads public photographs directly from Supabase Storage.
+
+There is no JSON runtime or fallback. Missing `DATABASE_URL` fails startup; database outages return 503. Checked-in source JSON remains only for import tooling and historical test fixtures. Automated tests seed disposable local PostgreSQL databases and never use the developer's Supabase connection.
 
 ## Tests & Checks
 
@@ -84,7 +86,7 @@ npm run build --prefix frontend
 npm run test:e2e --prefix frontend
 ```
 
-Backend tests create disposable local PostgreSQL databases; install PostgreSQL 15–17 and `openssl`. For the complete release gate — backend tests plus browser suites in both JSON and imported PostgreSQL modes — run:
+Backend tests create disposable local PostgreSQL databases; install PostgreSQL 15–17 and `openssl`. For the complete release gate — backend tests plus browser tests against disposable PostgreSQL — run:
 
 ```sh
 ./scripts/check-regressions.sh
@@ -106,5 +108,4 @@ This script never contacts Supabase or a developer database.
 
 ## Documentation
 
-- [Supabase integration guide](supabase/README.md)
 - [Feature specification](docs/featureSpecs.md)

@@ -8,7 +8,11 @@ set -a
 . frontend/.env.local
 set +a
 
-uv run --directory backend uvicorn app.main:app --reload --port "$API_PORT" &
+: "${DATABASE_URL:?Set DATABASE_URL to a read-only Supabase connection in backend/.env}"
+# Runtime servers need only the reader connection, not maintenance credentials.
+unset SUPABASE_ACCESS_TOKEN SUPABASE_DB_PASSWORD IMPORT_DATABASE_URL
+
+uv run --directory backend uvicorn app.main:create_app --factory --reload --port "$API_PORT" &
 api_pid=$!
 
 cleanup() {

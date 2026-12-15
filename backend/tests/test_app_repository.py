@@ -25,7 +25,7 @@ where pm.code = 'P1' and pm.partner_university_id = (
 
 def test_postgres_mode_serves_routes_from_the_repository(database: DatabaseTarget):
     database.execute(APP_FIXTURE)
-    settings = Settings(catalog_backend="postgres", database_url=database.url)
+    settings = Settings(database_url=database.url)
     app = create_app(settings=settings)
 
     with TestClient(app) as client:
@@ -87,7 +87,6 @@ def test_postgres_mode_serves_routes_from_the_repository(database: DatabaseTarge
 
 def test_database_outage_returns_503_without_json_fallback():
     settings = Settings(
-        catalog_backend="postgres",
         database_url="postgresql://postgres@127.0.0.1:1/postgres",
         pool=PoolSettings(timeout=0.1, connect_timeout=1),
     )
@@ -104,12 +103,12 @@ def test_database_outage_returns_503_without_json_fallback():
             assert response.json() == {"detail": CATALOG_UNAVAILABLE_MESSAGE}
 
 
-def test_explicit_json_settings_ignore_database_environment(monkeypatch):
-    monkeypatch.setenv("CATALOG_BACKEND", "postgres")
-    monkeypatch.setenv("DATABASE_URL", "postgresql://postgres@127.0.0.1:1/postgres")
+def test_default_app_uses_database_and_never_imports_json(monkeypatch):
+    from app.repositories.postgres_catalog import PostgresCatalogRepository
 
-    with TestClient(create_app(settings=Settings(catalog_backend="json"))) as client:
-        assert client.get("/api/v1/catalog").status_code == 200
+    monkeypatch.delenv("CATALOG_BACKEND", raising=False)
+    monkeypatch.setenv("DATABASE_URL", "postgresql://catalog_reader@127.0.0.1:1/postgres")
+    assert isinstance(create_app().state.repository, PostgresCatalogRepository)
 
 
 # --- T13 [P] [US1]: runtime independence from the metadata tables ---
@@ -144,7 +143,7 @@ def test_postgres_runtime_is_independent_of_metadata_tables(database: DatabaseTa
     database.execute(CORE_ONLY_FIXTURE)
 
     # Start the API with the least-privilege reader role, exactly as deployed.
-    settings = Settings(catalog_backend="postgres", database_url=database.reader_url)
+    settings = Settings(database_url=database.reader_url)
     app = create_app(settings=settings)
 
     with TestClient(app) as client:

@@ -49,22 +49,16 @@ npm --prefix "$FRONTEND" run build
 
 # Run backend test suites
 echo "==> Backend tests (contracts, repository adapters, failure scenarios, and core seed)"
-CATALOG_BACKEND=json uv run --directory "$BACKEND" pytest -q
+uv run --directory "$BACKEND" pytest -q
 
 echo "==> Schema absence and upgrade verification"
 uv run --directory "$BACKEND" pytest -q tests/test_catalog_table_removal.py tests/test_catalog_absence.py
 
-# Run Playwright browser regressions sequentially
-echo "==> Browser regression: JSON fallback mode"
+# Browser tests seed a disposable local PostgreSQL database.
+echo "==> Browser regression: Core-seeded PostgreSQL"
 (
   cd "$FRONTEND"
-  TEST_CATALOG_BACKEND=json npx playwright test --reporter=line
-)
-
-echo "==> Browser regression: Core-seeded PostgreSQL mode"
-(
-  cd "$FRONTEND"
-  TEST_CATALOG_BACKEND=postgres npx playwright test --reporter=line
+  npx playwright test --reporter=line
 )
 
 echo "Regression gate passed successfully."

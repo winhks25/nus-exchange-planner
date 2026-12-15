@@ -3,12 +3,7 @@
 import os
 from collections.abc import Mapping
 from dataclasses import dataclass, field
-from typing import Literal
 from urllib.parse import urlsplit
-
-CatalogBackend = Literal["json", "postgres"]
-
-BACKENDS: tuple[CatalogBackend, ...] = ("json", "postgres")
 
 
 class SettingsError(ValueError):
@@ -35,7 +30,6 @@ class PoolSettings:
 class Settings:
     """Validated application settings; connection URLs are never printed in reprs."""
 
-    catalog_backend: CatalogBackend = "json"
     database_url: str | None = field(default=None, repr=False)
     pool: PoolSettings = field(default_factory=PoolSettings)
 
@@ -43,18 +37,12 @@ class Settings:
     def from_env(cls, env: Mapping[str, str] | None = None) -> "Settings":
         values = env if env is not None else os.environ
 
-        # Select the catalog source explicitly; unknown values must not silently fall back.
-        backend = values.get("CATALOG_BACKEND", "json").strip().lower() or "json"
-        if backend not in BACKENDS:
-            raise SettingsError(
-                f"CATALOG_BACKEND must be one of {', '.join(BACKENDS)}; got an unknown value"
-            )
-        catalog_backend: CatalogBackend = backend
-
-        # Validate URLs when provided and require the runtime URL only in postgres mode.
+        # Accept the old postgres setting during deployment, but never serve JSON.
+        if values.get("CATALOG_BACKEND", "postgres").strip().lower() not in {"", "postgres"}:
+            raise SettingsError("CATALOG_BACKEND has an unknown value; only postgres is supported")
         database_url = _optional_url(values.get("DATABASE_URL"), "DATABASE_URL")
-        if catalog_backend == "postgres" and database_url is None:
-            raise SettingsError("DATABASE_URL is required when CATALOG_BACKEND=postgres")
+        if database_url is None:
+            raise SettingsError("DATABASE_URL is required")
 
         # Parse and bound every pool/timeout setting before the pool is constructed.
         pool = PoolSettings(
@@ -77,7 +65,6 @@ class Settings:
             raise SettingsError("DB_POOL_MIN_SIZE must not exceed DB_POOL_MAX_SIZE")
 
         return cls(
-            catalog_backend=catalog_backend,
             database_url=database_url,
             pool=pool,
         )

@@ -25,7 +25,6 @@ def _settings(url: str, **pool: object) -> Settings:
 
     values = {"timeout": 1.0, "connect_timeout": 1, **pool}
     return Settings(
-        catalog_backend="postgres",
         database_url=url,
         pool=PoolSettings(**values),
     )
@@ -89,16 +88,13 @@ def test_configuration_failures_are_explicit_and_never_echo_secrets() -> None:
     assert "topsecret" not in str(invalid_pool.value)
 
     with pytest.raises(DatabaseConfigurationError):
-        CatalogDatabase(Settings(catalog_backend="postgres"))
+        CatalogDatabase(Settings())
 
 
 def test_unready_core_catalog_returns_503_without_json_fallback(
     database: DatabaseTarget, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    def forbidden_json(*args, **kwargs):
-        raise AssertionError("database failures must never construct the JSON adapter")
-
-    monkeypatch.setattr(main_module, "JsonCatalogRepository", forbidden_json)
+    assert not hasattr(main_module, "JsonCatalogRepository")
     settings = _settings(database.reader_url)
 
     with TestClient(create_app(settings=settings)) as client:
@@ -136,11 +132,7 @@ def test_denied_required_table_read_returns_sanitized_503(
             f"@127.0.0.1:{database.cluster.port}/{database.name}"
         )
 
-        # Any attempt to build the JSON adapter fails the test.
-        def forbidden_json(*args, **kwargs):
-            raise AssertionError("denied reads must never construct the JSON adapter")
-
-        monkeypatch.setattr(main_module, "JsonCatalogRepository", forbidden_json)
+        assert not hasattr(main_module, "JsonCatalogRepository")
 
         with TestClient(create_app(settings=_settings(url))) as client:
             response = client.get("/api/v1/catalog")
@@ -176,10 +168,7 @@ UNREADY_CORE_FRAGMENTS = {
 def test_each_unready_core_condition_returns_sanitized_503(
     database: DatabaseTarget, monkeypatch: pytest.MonkeyPatch, fragment: str
 ) -> None:
-    def forbidden_json(*args, **kwargs):
-        raise AssertionError("an unready core catalog must never build the JSON adapter")
-
-    monkeypatch.setattr(main_module, "JsonCatalogRepository", forbidden_json)
+    assert not hasattr(main_module, "JsonCatalogRepository")
     database.execute(UNREADY_CORE_FRAGMENTS[fragment])
 
     with TestClient(create_app(settings=_settings(database.reader_url))) as client:
@@ -315,28 +304,11 @@ def test_shutdown_closes_every_pooled_connection(
     assert _reader_sessions(published_catalog) == 0
 
 
-def test_manual_json_rollback_serves_the_frozen_catalog_without_database() -> None:
-    settings = Settings.from_env(
-        {
-            "CATALOG_BACKEND": "json",
-            "DATABASE_URL": "postgresql://unused.invalid/catalog",
-        }
-    )
-    with TestClient(create_app(settings=settings)) as client:
-        assert client.get("/api/v1/catalog").status_code == 200
-        assert (
-            client.get(
-                "/api/v1/recommendations", params={"degree": "Computer Science"}
-            ).status_code
-            == 200
-        )
-        assert (
-            client.get(
-                "/api/v1/mappings",
-                params={"degree": "Computer Science", "uni": "University of Toronto"},
-            ).status_code
-            == 200
-        )
+def test_json_mode_is_rejected_and_database_url_is_required() -> None:
+    with pytest.raises(SettingsError, match="only postgres"):
+        Settings.from_env({"CATALOG_BACKEND": "json"})
+    with pytest.raises(SettingsError, match="DATABASE_URL is required"):
+        Settings.from_env({})
 
 
 def test_reader_role_cannot_write_core_tables_and_metadata_tables_are_absent(

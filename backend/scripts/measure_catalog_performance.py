@@ -200,7 +200,6 @@ def measure_latency(database: DatabaseTarget) -> dict[str, list[float]]:
     from app.repositories.postgres_catalog import PostgresCatalogRepository
 
     settings = Settings(
-        catalog_backend="postgres",
         database_url=database.url,
         pool=PoolSettings(max_size=4, max_waiting=64, timeout=30),
     )
@@ -235,7 +234,6 @@ def measure_contention(database: DatabaseTarget) -> dict[int, dict[str, Any]]:
     results: dict[int, dict[str, Any]] = {}
     for size in (1, 8):
         settings = Settings(
-            catalog_backend="postgres",
             database_url=database.url,
             pool=PoolSettings(
                 max_size=size, max_waiting=CONCURRENT_REQUESTS, timeout=30

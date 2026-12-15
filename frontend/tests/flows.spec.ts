@@ -1,11 +1,10 @@
 import { expect, test } from "@playwright/test";
 
-// Verified repairs add one Toronto mapping to these pairs in PostgreSQL mode.
-const POSTGRES_DATA = process.env.TEST_CATALOG_BACKEND === "postgres";
-const CS_TORONTO_MAPPINGS = POSTGRES_DATA ? 7 : 6;
-const CS_TORONTO_PARTNER_MODULES = POSTGRES_DATA ? 7 : 6;
-const AI_TORONTO_MAPPINGS = POSTGRES_DATA ? 10 : 9;
-const AI_TORONTO_PARTNER_MODULES = POSTGRES_DATA ? 10 : 9;
+// Verified repairs are included in the PostgreSQL test catalog.
+const CS_TORONTO_MAPPINGS = 7;
+const CS_TORONTO_PARTNER_MODULES = 7;
+const AI_TORONTO_MAPPINGS = 10;
+const AI_TORONTO_PARTNER_MODULES = 10;
 
 test("old Compare links redirect to Mappings and preserve selections", async ({ page, request }) => {
   const query = "?degree=Computer%20Science&uni=University%20of%20Toronto";

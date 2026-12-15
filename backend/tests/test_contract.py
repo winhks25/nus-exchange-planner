@@ -5,7 +5,7 @@ import yaml
 from app.main import create_app
 from app.settings import Settings
 
-app = create_app(settings=Settings(catalog_backend="json"))
+app = create_app(settings=Settings(database_url="postgresql://unused@127.0.0.1/catalog"))
 
 
 def resolve(schema: dict, document: dict) -> dict:

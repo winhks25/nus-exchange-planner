@@ -1,7 +1,8 @@
 {
   "sources": [
     "data/majors/nus_soc_majors.json",
-    "Locations copied from the verified .specify/supabase-cleanup/locations.json audit."
+    "Locations copied from the verified .specify/supabase-cleanup/locations.json audit.",
+    "Photo URLs and attribution copied from data/exchange-enhancements/university-assets.json."
   ],
   "faculties": [
     {
@@ -34,31 +35,41 @@
       "country": "Australia",
       "city": "Perth",
       "continent": "Oceania",
-      "source": "https://www.uwa.edu.au/contact-us"
+      "source": "https://www.uwa.edu.au/contact-us",
+      "image": "https://wydziozsjibkvpgphpia.supabase.co/storage/v1/object/public/university-images/universities/1.jpg",
+      "image_attribution": "Photo: -wuppertaler, CC BY 4.0, via Wikimedia Commons"
     },
     "University of Toronto": {
       "country": "Canada",
       "city": "Toronto",
       "continent": "North America",
-      "source": "https://www.utoronto.ca/contacts"
+      "source": "https://www.utoronto.ca/contacts",
+      "image": "https://wydziozsjibkvpgphpia.supabase.co/storage/v1/object/public/university-images/universities/2.jpg",
+      "image_attribution": "Photo: Victoria Heath, CC0, via Wikimedia Commons"
     },
     "Kyoto University": {
       "country": "Japan",
       "city": "Kyoto",
       "continent": "Asia",
-      "source": "https://www.kyoto-u.ac.jp/ja/access/campus"
+      "source": "https://www.kyoto-u.ac.jp/ja/access/campus",
+      "image": "https://wydziozsjibkvpgphpia.supabase.co/storage/v1/object/public/university-images/universities/3.jpg",
+      "image_attribution": "Photo: POHAN, CC BY 2.0, via Wikimedia Commons"
     },
     "Korea University": {
       "country": "South Korea",
       "city": "Seoul",
       "continent": "Asia",
-      "source": "https://edu.korea.edu/temp_g/info/map.do"
+      "source": "https://edu.korea.edu/temp_g/info/map.do",
+      "image": "https://wydziozsjibkvpgphpia.supabase.co/storage/v1/object/public/university-images/universities/4.jpg",
+      "image_attribution": "Photo: Cho's, CC BY-SA 3.0, via Wikimedia Commons"
     },
     "Yonsei University": {
       "country": "South Korea",
       "city": "Seoul",
       "continent": "Asia",
-      "source": "https://www.yonsei.ac.kr/en_sc/1834/subview.do"
+      "source": "https://www.yonsei.ac.kr/en_sc/1834/subview.do",
+      "image": "https://wydziozsjibkvpgphpia.supabase.co/storage/v1/object/public/university-images/universities/5.jpg",
+      "image_attribution": "Photo: Fumihiko Ueno, CC BY 3.0, via Wikimedia Commons"
     }
   }
 }

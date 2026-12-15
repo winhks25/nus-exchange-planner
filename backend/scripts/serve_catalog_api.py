@@ -12,11 +12,41 @@ import subprocess
 import sys
 from pathlib import Path
 
+import psycopg
+
 from scripts.catalog_preview import build_preview
 from scripts.catalog_seed import seed_preview
-from scripts.postgres_validation import PostgresCluster
+from scripts.json_catalog_fixture import JsonCatalogRepository
+from scripts.postgres_validation import DatabaseTarget, PostgresCluster, require_local_database_url
 
 BACKEND_ROOT = Path(__file__).resolve().parents[1]
+
+
+def seed_directory_metadata(database: DatabaseTarget) -> None:
+    """Add reviewed geography and faculties to the disposable browser fixture."""
+    require_local_database_url(database.owner_url, "browser fixture")
+    catalog = JsonCatalogRepository().catalog()
+    with psycopg.connect(database.owner_url) as connection:
+        faculty_ids = {}
+        for faculty in catalog.faculties:
+            row = connection.execute(
+                "insert into public.faculties (name) values (%s) returning id",
+                (faculty.name,),
+            ).fetchone()
+            faculty_ids[faculty.id] = row[0]
+        for degree in catalog.degrees:
+            for faculty_id in degree.faculty_ids:
+                connection.execute(
+                    "insert into public.degree_faculties (degree_id, faculty_id) "
+                    "select id, %s from public.degrees where name = %s",
+                    (faculty_ids[faculty_id], degree.name),
+                )
+        for university in catalog.universities:
+            connection.execute(
+                "update public.partner_universities set city = %s, continent = %s "
+                "where name = %s",
+                (university.city, university.continent, university.name),
+            )
 
 
 def main() -> None:
@@ -31,12 +61,12 @@ def main() -> None:
     try:
         database = cluster.create_database()
         seed_preview(database, build_preview())
+        seed_directory_metadata(database)
 
         # The API inherits only runtime credentials; the owner URL never leaves this process.
         # Exclude importer credentials from the spawned subprocess environment.
         env = {
             **os.environ,
-            "CATALOG_BACKEND": "postgres",
             "DATABASE_URL": database.reader_url,
             "CORS_ORIGINS": "http://127.0.0.1:18766",
             "DB_POOL_MIN_SIZE": "0",
@@ -50,7 +80,8 @@ def main() -> None:
                 sys.executable,
                 "-m",
                 "uvicorn",
-                "app.main:app",
+                "app.main:create_app",
+                "--factory",
                 "--host",
                 args.host,
                 "--port",
