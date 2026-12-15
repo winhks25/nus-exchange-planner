@@ -84,6 +84,17 @@ the website's production domain changes, then redeploy the API for the new
 value to take effect. Local development keeps `http://localhost:3000` in the
 ignored `backend/.env` file.
 
+## Web deployment settings
+
+For `nus-exchange-planner-web` in Vercel, use the **Next.js** framework preset
+and set **Root Directory** to `frontend`. Configure the **Production** environment
+variable `NEXT_PUBLIC_API_BASE_URL` as
+`https://nus-exchange-planner-api.vercel.app`, without a trailing slash or
+`/api/v1`; the frontend API client adds the route prefix itself.
+
+Redeploy the website after changing this variable: Next.js embeds public
+environment variables in the browser bundle at build time.
+
 ## Tests & Checks
 
 ```sh
