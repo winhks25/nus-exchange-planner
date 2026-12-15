@@ -35,18 +35,24 @@ test.describe("reference collection at 1888x1337", () => {
       }),
     );
 
+    const filters = await page.getByRole("group", { name: "Geographic filters" }).boundingBox();
+    if (!filters) throw new Error("Expected geographic filters above the collection");
+    // Geography was added below the degree picker after the original reference.
+    // Anchor the collection to that control row while retaining its row geometry.
+    const collectionTop = filters.y + filters.height + 44;
+
     // One featured card, centred and narrower than the rows below.
     expectNear(boxes[0].width, 634);
     expectNear(boxes[0].x, 678);
-    expectNear(boxes[0].y, 512);
+    expectNear(boxes[0].y, collectionTop);
     expectNear(boxes[0].height, 270);
 
     // Two secondary cards share a row.
     expectNear(boxes[1].width, 505);
     expectNear(boxes[1].x, 440);
     expectNear(boxes[2].x, 1010);
-    expectNear(boxes[1].y, 839);
-    expectNear(boxes[2].y, 839);
+    expectNear(boxes[1].y, collectionTop + 327);
+    expectNear(boxes[2].y, collectionTop + 327);
     expectNear(boxes[1].height, 214);
 
     // Three compact cards share the final row.
@@ -57,7 +63,7 @@ test.describe("reference collection at 1888x1337", () => {
     ] as const) {
       expectNear(boxes[index].width, 355);
       expectNear(boxes[index].x, targetX);
-      expectNear(boxes[index].y, 1095);
+      expectNear(boxes[index].y, collectionTop + 583);
     }
 
     // Rows stay ordered and never overlap.
