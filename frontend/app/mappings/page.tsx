@@ -22,6 +22,9 @@ import type { Catalog, Degree, Faculty, MappingResult, University } from "@/lib/
 
 // Delimits the two name strings that make up a mappings request key.
 const PAIR_SEP = "\u0000";
+// Reuse successful answers for five minutes while this page stays mounted.
+// Expired answers remain visible while revisiting the pair refreshes them.
+const MAPPINGS_FRESHNESS_MS = 5 * 60 * 1000;
 
 // Stable request/display key for a degree/university pair of names.
 function pairKey(degreeName: string | null | undefined, universityName: string | null | undefined) {
@@ -43,6 +46,7 @@ function MappingsContent() {
   // selections, or re-entering a known pair never wipes an answered pair.
   const [results, setResults] = useState<Record<string, MappingResult>>({});
   const [errors, setErrors] = useState<Record<string, boolean>>({});
+  const receivedAt = useRef(new Map<string, number>());
 
   const appliedUrl = useRef<string | null>(null);
 
@@ -79,11 +83,14 @@ function MappingsContent() {
     if (!effectiveDegreeName || !effectiveUniversityName) return;
 
     const key = pairKey(effectiveDegreeName, effectiveUniversityName);
+    const lastReceived = receivedAt.current.get(key);
+    if (lastReceived !== undefined && Date.now() - lastReceived < MAPPINGS_FRESHNESS_MS) return;
     const controller = new AbortController();
 
     getMappings(effectiveDegreeName, effectiveUniversityName, controller.signal)
       .then(data => {
         if (controller.signal.aborted) return;
+        receivedAt.current.set(key, Date.now());
         setResults(prev => ({ ...prev, [key]: data }));
         setErrors(prev => {
           if (!prev[key]) return prev;
