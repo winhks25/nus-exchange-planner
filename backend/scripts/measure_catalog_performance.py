@@ -15,10 +15,9 @@ from typing import Any
 import psycopg
 
 from app.repositories.postgres_catalog import (
-    CATALOG_DEGREES_SQL,
-    CATALOG_UNIVERSITIES_SQL,
-    MAPPINGS_SQL,
-    RANKINGS_SQL,
+    CATALOG_COMBINED_SQL,
+    MAPPINGS_COMBINED_SQL,
+    RECOMMENDATIONS_COMBINED_SQL,
 )
 from app.settings import PoolSettings, Settings
 from scripts.catalog_preview import build_preview
@@ -139,18 +138,10 @@ def collect_evidence(database: DatabaseTarget) -> dict[str, Any]:
 
     with psycopg.connect(database.url) as conn:
         conn.read_only = True
-        degree_id = conn.execute(
-            "select id from public.degrees where name = %s", (DEGREE,)
-        ).fetchone()[0]
-        university_id = conn.execute(
-            "select id from public.partner_universities where name = %s",
-            (UNIVERSITY,),
-        ).fetchone()[0]
         plans = [
-            explain(conn, "catalog degrees", CATALOG_DEGREES_SQL),
-            explain(conn, "catalog universities", CATALOG_UNIVERSITIES_SQL),
-            explain(conn, "recommendations", RANKINGS_SQL, (degree_id,)),
-            explain(conn, "mappings", MAPPINGS_SQL, (university_id, degree_id)),
+            explain(conn, "catalog", CATALOG_COMBINED_SQL),
+            explain(conn, "recommendations", RECOMMENDATIONS_COMBINED_SQL, (DEGREE,)),
+            explain(conn, "mappings", MAPPINGS_COMBINED_SQL, (DEGREE, UNIVERSITY)),
         ]
 
     return {
@@ -364,28 +355,14 @@ def write_report(path: Path, evidence: dict[str, Any], command: str) -> None:
             "",
             "## Interpretation",
             "",
-            "- The catalog query reads two small dimension tables and sorts them; a full",
-            "  scan is cheaper than an index scan at this size.",
-            "- The recommendation query aggregates every partner module for one degree.",
-            "  Its selective degree lookup uses the `degree_modules` primary key and the",
-            "  mapping lookup uses the existing `module_mappings(nus_module_code)` index.",
-            "  The remaining sequential scans read `pu_modules` and",
-            "  `partner_universities`, which the aggregate must visit for all partners.",
-            "- The mappings query uses the existing `pu_modules` unique index,",
-            "  `degree_modules` primary key and `nus_modules` primary key. It scans",
-            "  `module_mappings` once at this cardinality; the endpoint still returns in",
-            "  a few milliseconds.",
-            "- Increasing the pool from one to eight connections improves recommendation",
-            "  throughput and p95 latency by roughly 4x in one process. The runtime",
-            "  default stays at one connection per serverless instance as recorded in",
-            "  `research.md`; deployments with persistent workers can raise",
-            "  `DB_POOL_MAX_SIZE`.",
-            "",
-            "## Index decision",
-            "",
-            "No new migration is added. Existing indexes cover every selective join and",
-            "lookup. The observed sequential scans are bounded dimension or aggregate",
-            "reads, and the measured p95 latencies are well below the request budget.",
+            "- Plans above explain the combined statements used by the runtime, including",
+            "  readiness and name resolution. Each repository call executes one statement.",
+            "- Warm latency includes pool acquisition, transaction handling, result transfer",
+            "  and response construction; SQL execution time covers database work only.",
+            "- Compare pool sizes using the measured contention table. Production tuning",
+            "  must also account for worker/instance count and database connection limits.",
+            "- Index decisions require inspecting the target database's complete plans;",
+            "  scan counts alone do not establish whether an index is useful.",
             "",
             "## Limitations",
             "",

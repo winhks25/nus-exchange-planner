@@ -391,3 +391,57 @@ def test_complete_choices_with_empty_degree_membership_return_ready_empty_result
     assert mapped.mappings == []
     assert mapped.partner_module_count == 0
     assert mapped.distinct_nus_module_count == 0
+
+
+@pytest.mark.parametrize("operation", ["recommendations", "mappings"])
+@pytest.mark.parametrize("scenario", ["populated", "empty", "unknown", "unready", "unready_unknown"])
+def test_selection_reads_use_one_statement(
+    repository: PostgresCatalogRepository,
+    database: DatabaseTarget,
+    monkeypatch: pytest.MonkeyPatch,
+    operation: str,
+    scenario: str,
+):
+    """Count actual driver calls so a future preflight query cannot add a round trip."""
+    import psycopg
+
+    database.execute(MAPPING_FIXTURE)
+    if scenario == "empty":
+        database.execute("delete from public.degree_modules")
+    if scenario.startswith("unready"):
+        database.execute("update public.degrees set full_title = null")
+
+    execute = psycopg.Connection.execute
+    statements = []
+
+    def counted_execute(connection, query, *args, **kwargs):
+        # The pool sends an empty health probe before handing out a connection.
+        # Count application SQL statements, not that existing protocol check.
+        if query != "":
+            statements.append(query)
+        return execute(connection, query, *args, **kwargs)
+
+    monkeypatch.setattr(psycopg.Connection, "execute", counted_execute)
+    degree = "Missing" if "unknown" in scenario else "Test"
+
+    def read():
+        if operation == "recommendations":
+            return repository.recommendations(degree)
+        return repository.mappings(degree, "A University")
+
+    if scenario.startswith("unready"):
+        # Readiness errors must still take precedence over unknown selections.
+        with pytest.raises(CatalogUnavailable):
+            read()
+    elif scenario == "unknown":
+        with pytest.raises(UnknownSelection):
+            read()
+    else:
+        result = read()
+        if operation == "recommendations":
+            assert sum(item.mapping_count for item in result.recommendations) == (
+                0 if scenario == "empty" else 4
+            )
+        else:
+            assert len(result.mappings) == (0 if scenario == "empty" else 4)
+    assert len(statements) == 1
