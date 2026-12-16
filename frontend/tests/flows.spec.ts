@@ -6,6 +6,23 @@ const CS_TORONTO_PARTNER_MODULES = 7;
 const AI_TORONTO_MAPPINGS = 10;
 const AI_TORONTO_PARTNER_MODULES = 10;
 
+// Count only completed (status 200) mappings responses, keyed by the effective
+// degree/university pair. Aborted StrictMode attempts are not delivered, so they
+// are ignored; this isolates genuine duplicate requests from mount re-entry.
+function trackCompletedMappings(page: import("@playwright/test").Page): Map<string, number> {
+  const completed = new Map<string, number>();
+  page.on("response", res => {
+    if (!res.url().includes("/api/v1/mappings")) return;
+    if (res.status() !== 200) return;
+    const url = new URL(res.url());
+    completed.set(
+      `${url.searchParams.get("degree")}|${url.searchParams.get("uni")}`,
+      (completed.get(`${url.searchParams.get("degree")}|${url.searchParams.get("uni")}`) ?? 0) + 1
+    );
+  });
+  return completed;
+}
+
 test("old Compare links redirect to Mappings and preserve selections", async ({ page, request }) => {
   const query = "?degree=Computer%20Science&uni=University%20of%20Toronto";
   const response = await request.get(`/compare${query}`, { maxRedirects: 0 });
@@ -205,6 +222,93 @@ test("Mappings ignores a delayed response for an old pair", async ({ page }) => 
   await expect(page.getByText("1 distinct NUS modules")).toBeVisible();
   await expect(page.locator(".mapping-row")).toHaveCount(1);
 });
+
+test("Mappings starts its request in parallel with the catalog", async ({ page }) => {
+  let catalogResolved = false;
+  let mappingsStartedBeforeCatalog = false;
+  await page.route("**/api/v1/catalog", async route => {
+    await new Promise(resolve => setTimeout(resolve, 400));
+    catalogResolved = true;
+    await route.continue();
+  });
+  await page.route("**/api/v1/mappings?**", async route => {
+    if (!catalogResolved) mappingsStartedBeforeCatalog = true;
+    await route.continue();
+  });
+  await page.goto("/mappings?degree=Computer%20Science&uni=University%20of%20Toronto");
+  await expect(page.locator(".mapping-row")).toHaveCount(CS_TORONTO_MAPPINGS);
+  // The mappings request was dispatched while the catalog was still loading.
+  expect(mappingsStartedBeforeCatalog).toBe(true);
+});
+
+test("Mappings never duplicates the request for the same selection during hydration", async ({ page }) => {
+  const completed = trackCompletedMappings(page);
+  await page.route("**/api/v1/catalog", async route => {
+    // Slow catalog so the parallel mappings response arrives first and is applied
+    // once the catalog validates the selection on hydration.
+    await new Promise(resolve => setTimeout(resolve, 400));
+    await route.continue();
+  });
+  await page.route("**/api/v1/mappings?**", async route => {
+    await route.continue();
+  });
+  await page.goto("/mappings?degree=Computer%20Science&uni=University%20of%20Toronto");
+  await expect(page.locator(".mapping-row")).toHaveCount(CS_TORONTO_MAPPINGS);
+  const key = "Computer Science|University of Toronto";
+  await expect.poll(() => completed.get(key) ?? 0).toBe(1);
+  // No additional completed response after catalog hydration for the unchanged pair.
+  await page.waitForTimeout(600);
+  expect(completed.get(key)).toBe(1);
+});
+
+test("Mappings renders when the catalog answers before mappings", async ({ page }) => {
+  const completed = trackCompletedMappings(page);
+  await page.route("**/api/v1/catalog", async route => {
+    await route.continue();
+  });
+  await page.route("**/api/v1/mappings?**", async route => {
+    await new Promise(resolve => setTimeout(resolve, 500));
+    await route.continue();
+  });
+  await page.goto("/mappings?degree=Computer%20Science&uni=University%20of%20Toronto");
+  await expect(page.locator(".mapping-row")).toHaveCount(CS_TORONTO_MAPPINGS);
+  const key = "Computer Science|University of Toronto";
+  await expect.poll(() => completed.get(key) ?? 0).toBe(1);
+  await page.waitForTimeout(600);
+  expect(completed.get(key)).toBe(1);
+});
+
+test("Mappings renders when mappings answers before the catalog", async ({ page }) => {
+  const completed = trackCompletedMappings(page);
+  await page.route("**/api/v1/catalog", async route => {
+    await new Promise(resolve => setTimeout(resolve, 500));
+    await route.continue();
+  });
+  await page.route("**/api/v1/mappings?**", async route => {
+    await route.continue();
+  });
+  await page.goto("/mappings?degree=Computer%20Science&uni=University%20of%20Toronto");
+  await expect(page.locator(".mapping-row")).toHaveCount(CS_TORONTO_MAPPINGS);
+  const key = "Computer Science|University of Toronto";
+  await expect.poll(() => completed.get(key) ?? 0).toBe(1);
+  // Catalog hydration must not reset the already-arranged result nor duplicate the request.
+  await page.waitForTimeout(600);
+  expect(completed.get(key)).toBe(1);
+});
+
+test("Mappings shows the unavailable state for an early mappings error", async ({ page }) => {
+  await page.route("**/api/v1/mappings?**", route =>
+    route.fulfill({
+      status: 503,
+      contentType: "application/json",
+      body: '{"detail":"Mappings data is unavailable"}',
+    }),
+  );
+  await page.goto("/mappings?degree=Computer%20Science&uni=University%20of%20Toronto");
+  await expect(page.locator("main [role=alert]")).toContainText("mapping service is unavailable");
+  await expect(page.locator(".mapping-row")).toHaveCount(0);
+});
+
 
 test("warmed Recommend result renders within one second", async ({ page }) => {
   await page.goto("/");

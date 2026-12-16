@@ -53,8 +53,100 @@ from public.faculties
 order by name collate "C", id
 """
 
-# Membership queries fetch parent-ordered rows so Python grouping preserves the
-# faculty name/id sort within each parent; no per-row round trips.
+# Combined catalog query: fetch everything in a single round trip using JSON aggregation.
+# Uses CTEs to build each data section and then combines them into a single JSONB row.
+# The query uses COALESCE for source_order to handle both archived schema (with source_order)
+# and cleaned schema (without source_order). Missing columns become NULL.
+CATALOG_COMBINED_SQL = """
+with
+readiness as (
+  select
+    exists (select 1 from public.degrees) as has_degrees,
+    exists (select 1 from public.partner_universities) as has_universities,
+    exists (select 1 from public.degrees where full_title is null) as has_null_full_title
+),
+degrees_with_faculties as (
+  select
+    d.id as degree_id,
+    d.name,
+    d.full_title,
+    coalesce((to_jsonb(d)->>'source_order')::integer, 9999) as source_order,
+    (
+      select coalesce(jsonb_agg(f.id order by f.name collate "C", f.id), '[]')
+      from public.degree_faculties df
+      join public.faculties f on f.id = df.faculty_id
+      where df.degree_id = d.id
+    ) as faculty_ids
+  from public.degrees d
+  order by coalesce((to_jsonb(d)->>'source_order')::integer, 9999) nulls last, d.id
+),
+universities_with_faculties as (
+  select
+    u.id as university_id,
+    u.name,
+    u.country,
+    u.city,
+    u.continent,
+    u.image,
+    u.website,
+    u.image_attribution,
+    coalesce((to_jsonb(u)->>'source_order')::integer, 9999) as source_order,
+    (
+      select coalesce(jsonb_agg(f.id order by f.name collate "C", f.id), '[]')
+      from public.faculty_partner_universities fpu
+      join public.faculties f on f.id = fpu.faculty_id
+      where fpu.partner_university_id = u.id
+    ) as faculty_ids
+  from public.partner_universities u
+  order by coalesce((to_jsonb(u)->>'source_order')::integer, 9999) nulls last, u.id
+),
+faculties_data as (
+  select coalesce(
+    jsonb_agg(
+      jsonb_build_object('id', id, 'name', name)
+      order by name collate "C", id
+    ),
+    '[]'
+  ) as faculties
+  from public.faculties
+)
+select jsonb_build_object(
+  'degrees', (
+    select jsonb_agg(
+      jsonb_build_object(
+        'id', degree_id,
+        'name', name,
+        'full_title', full_title,
+        'faculty_ids', faculty_ids
+      )
+      order by source_order nulls last, degree_id
+    )
+    from degrees_with_faculties
+  ),
+  'universities', (
+    select jsonb_agg(
+      jsonb_build_object(
+        'id', university_id,
+        'name', name,
+        'country', country,
+        'city', city,
+        'continent', continent,
+        'image', image,
+        'website', website,
+        'image_attribution', image_attribution,
+        'faculty_ids', faculty_ids
+      )
+      order by source_order nulls last, university_id
+    )
+    from universities_with_faculties
+  ),
+  'faculties', (select faculties from faculties_data),
+  'readiness', (select jsonb_build_object('has_degrees', has_degrees, 'has_universities', has_universities, 'has_null_full_title', has_null_full_title) from readiness)
+) as catalog;
+"""
+
+# Legacy membership queries kept for backward compatibility but not used in catalog().
+# These are preserved because external tools may reference them.
 DEGREE_FACULTY_IDS_SQL = """
 select df.degree_id, f.id
 from public.degree_faculties df
@@ -155,52 +247,72 @@ class PostgresCatalogRepository:
 
         try:
             with self._database.read_transaction("catalog") as conn:
-                _require_ready_catalog(conn)
-                degrees = conn.execute(CATALOG_DEGREES_SQL).fetchall()
-                universities = conn.execute(CATALOG_UNIVERSITIES_SQL).fetchall()
-                faculties = conn.execute(CATALOG_FACULTIES_SQL).fetchall()
-                degree_memberships = conn.execute(DEGREE_FACULTY_IDS_SQL).fetchall()
-                university_memberships = conn.execute(UNIVERSITY_FACULTY_IDS_SQL).fetchall()
+                # Execute combined query that fetches everything in one round trip
+                row = conn.execute(CATALOG_COMBINED_SQL).fetchone()
+                if row is None:
+                    LOG.error("Catalog query returned no results")
+                    raise CatalogUnavailable(CATALOG_UNAVAILABLE_MESSAGE)
+
+                catalog_data = row[0]
+                if not isinstance(catalog_data, dict):
+                    # Convert JSONB dict-like to Python dict
+                    catalog_data = dict(catalog_data)
+
+                # Validate readiness first
+                readiness = catalog_data.get('readiness', {})
+                if not readiness.get('has_degrees') or not readiness.get('has_universities') or readiness.get('has_null_full_title'):
+                    LOG.error("Catalog core tables are not ready to serve")
+                    raise CatalogUnavailable(CATALOG_UNAVAILABLE_MESSAGE)
+
+                # Extract data arrays
+                degrees = catalog_data.get('degrees', [])
+                universities = catalog_data.get('universities', [])
+                faculties_raw = catalog_data.get('faculties')
+                # Handle None from JSONB when no rows exist
+                faculties = faculties_raw if isinstance(faculties_raw, list) else []
+
+                # Defensive check - if any array is empty, catalog is not ready
+                if not degrees or not universities:
+                    LOG.error("Catalog core tables have no degrees or universities")
+                    raise CatalogUnavailable(CATALOG_UNAVAILABLE_MESSAGE)
+
+                # A null full_title means the core catalog is incomplete and not ready.
+                if any(d.get('full_title') is None for d in degrees):
+                    LOG.error("Catalog core tables have a degree without a full title")
+                    raise CatalogUnavailable(CATALOG_UNAVAILABLE_MESSAGE)
+
+                # Extract faculty IDs from degree objects (already stored as list of ints)
+                degree_faculty_ids: dict[int, list[int]] = {}
+                for degree in degrees:
+                    degree_id = int(degree['id'])
+                    # faculty_ids is already a list from the JSON aggregation
+                    degree_faculty_ids[degree_id] = list(degree.get('faculty_ids', []))
+
+                # Extract faculty IDs from university objects (already stored as list of ints)
+                university_faculty_ids: dict[int, list[int]] = {}
+                for university in universities:
+                    university_id = int(university['id'])
+                    # faculty_ids is already a list from the JSON aggregation
+                    university_faculty_ids[university_id] = list(university.get('faculty_ids', []))
+
+                return CatalogResponse(
+                    faculties=[
+                        FacultyOption(id=int(f['id']), name=f['name']) for f in faculties
+                    ],
+                    degrees=[
+                        DegreeOption(
+                            name=d['name'],
+                            degree=d['full_title'],
+                            faculty_ids=degree_faculty_ids.get(int(d['id']), []),
+                        )
+                        for d in degrees
+                    ],
+                    universities=[
+                        _university_option_from_data(u, university_faculty_ids) for u in universities
+                    ],
+                )
         except DatabaseError:
             raise CatalogUnavailable(CATALOG_UNAVAILABLE_MESSAGE) from None
-
-        # Defensive re-check of the readiness invariant against the fetched rows,
-        # guarding the gap between the readiness query and these reads: a catalog
-        # with no degrees or universities is not ready to serve.
-        if not degrees or not universities:
-            LOG.error("Catalog core tables have no degrees or universities")
-            raise CatalogUnavailable(CATALOG_UNAVAILABLE_MESSAGE)
-
-        # A null full_title means the core catalog is incomplete and not ready.
-        if any(full_title is None for _, _, full_title in degrees):
-            LOG.error("Catalog core tables have a degree without a full title")
-            raise CatalogUnavailable(CATALOG_UNAVAILABLE_MESSAGE)
-
-        # Group ordered membership rows by parent id; the ordered fetch keeps
-        # the faculty name/id sort within each parent list.
-        degree_faculty_ids: dict[int, list[int]] = {}
-        for degree_id, faculty_id in degree_memberships:
-            degree_faculty_ids.setdefault(int(degree_id), []).append(int(faculty_id))
-        university_faculty_ids: dict[int, list[int]] = {}
-        for university_id, faculty_id in university_memberships:
-            university_faculty_ids.setdefault(int(university_id), []).append(int(faculty_id))
-
-        return CatalogResponse(
-            faculties=[
-                FacultyOption(id=int(faculty_id), name=name) for faculty_id, name in faculties
-            ],
-            degrees=[
-                DegreeOption(
-                    name=name,
-                    degree=full_title,
-                    faculty_ids=degree_faculty_ids.get(int(degree_id), []),
-                )
-                for degree_id, name, full_title in degrees
-            ],
-            universities=[
-                _university_option(row, university_faculty_ids) for row in universities
-            ],
-        )
 
     def recommendations(self, degree: str) -> RecommendationsResponse:
         """Rank all universities by distinct NUS modules in one set-based query."""
@@ -306,4 +418,20 @@ def _university_option(row, memberships: dict[int, list[int]]) -> UniversityOpti
         image=image,
         website=website,
         image_attribution=attribution,
+    )
+
+
+def _university_option_from_data(data: dict, memberships: dict[int, list[int]]) -> UniversityOption:
+    """Build one university option from JSON data structure."""
+
+    return UniversityOption(
+        id=int(data['id']),
+        name=data['name'],
+        country=data['country'],
+        city=data.get('city'),
+        continent=data.get('continent'),
+        faculty_ids=memberships.get(int(data['id']), []),
+        image=data.get('image'),
+        website=data.get('website'),
+        image_attribution=data.get('image_attribution'),
     )

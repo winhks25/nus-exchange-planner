@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useEffect, useEffectEvent, useRef, useState } from "react";
+import { Suspense, useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import MappingsEmptyState from "@/components/MappingsEmptyState";
 import DegreeCombobox from "@/components/DegreeCombobox";
@@ -18,45 +18,87 @@ import {
   selectFaculty,
 } from "@/lib/faculty-selection";
 import { mergeMappingsParams } from "@/lib/mappings-navigation";
-import type {
-  Catalog,
-  Degree,
-  Faculty,
-  MappingResult,
-  PageState,
-  University,
-} from "@/lib/types";
+import type { Catalog, Degree, Faculty, MappingResult, University } from "@/lib/types";
+
+// Delimits the two name strings that make up a mappings request key.
+const PAIR_SEP = "\u0000";
+
+// Stable request/display key for a degree/university pair of names.
+function pairKey(degreeName: string | null | undefined, universityName: string | null | undefined) {
+  return `${degreeName ?? ""}${PAIR_SEP}${universityName ?? ""}`;
+}
 
 function MappingsContent() {
   const router = useRouter();
   const params = useSearchParams();
   const { selection: savedSelection, setSelection: setSavedSelection } = useMappingsSelection();
-  const readSavedSelection = useEffectEvent(() => savedSelection);
 
   const [catalog, setCatalog] = useState<Catalog | null>(null);
+  const [catalogError, setCatalogError] = useState(false);
   const [degree, setDegree] = useState<Degree | null>(null);
   const [faculty, setFaculty] = useState<Faculty | null>(null);
   const [university, setUniversity] = useState<University | null>(null);
   const [note, setNote] = useState("");
-  const [result, setResult] = useState<MappingResult | null>(null);
-  const [state, setState] = useState<PageState>("loading-catalog");
+  // Results and errors are keyed by pair so hydrating the catalog, switching
+  // selections, or re-entering a known pair never wipes an answered pair.
+  const [results, setResults] = useState<Record<string, MappingResult>>({});
+  const [errors, setErrors] = useState<Record<string, boolean>>({});
+
   const appliedUrl = useRef<string | null>(null);
+
+  const readSavedSelection = useEffectEvent(() => savedSelection);
 
   // Fetch the full catalog on initial mount with cancellation.
   useEffect(() => {
     const controller = new AbortController();
 
     getCatalog(controller.signal)
-      .then(data => {
-        // URL synchronization decides whether to stay loading for mappings.
-        setCatalog(data);
-      })
+      .then(setCatalog)
       .catch(error => {
-        if (error.name !== "AbortError") setState("error");
+        if (error.name !== "AbortError") setCatalogError(true);
       });
 
     return () => controller.abort();
   }, []);
+
+  // Derive the effective degree/university pair from the URL plus remembered
+  // state. The network effect below depends only on these strings.
+  const effective = useMemo(
+    () => mergeMappingsParams(params, savedSelection),
+    [params, savedSelection]
+  );
+  const effectiveDegreeName = effective.degreeName;
+  const effectiveUniversityName = effective.universityName;
+
+  // Start the mappings request as soon as the effective pair is known, in
+  // parallel with the catalog. The effect is keyed only by the pair's stable
+  // strings, so catalog hydration (which does not change them) never issues a
+  // second call. Each run owns an AbortController cleared on cleanup, so a
+  // newer selection or clearing the pair cancels the older request.
+  useEffect(() => {
+    if (!effectiveDegreeName || !effectiveUniversityName) return;
+
+    const key = pairKey(effectiveDegreeName, effectiveUniversityName);
+    const controller = new AbortController();
+
+    getMappings(effectiveDegreeName, effectiveUniversityName, controller.signal)
+      .then(data => {
+        if (controller.signal.aborted) return;
+        setResults(prev => ({ ...prev, [key]: data }));
+        setErrors(prev => {
+          if (!prev[key]) return prev;
+          const next = { ...prev };
+          delete next[key];
+          return next;
+        });
+      })
+      .catch(error => {
+        if (error.name === "AbortError") return;
+        setErrors(prev => ({ ...prev, [key]: true }));
+      });
+
+    return () => controller.abort();
+  }, [effectiveDegreeName, effectiveUniversityName]);
 
   // Hydrate selections by merging URL search parameters with remembered selections.
   useEffect(() => {
@@ -99,8 +141,6 @@ function MappingsContent() {
       faculty: nextFaculty,
       university: validUniversity,
     });
-    setResult(null);
-    setState(validDegree && validUniversity ? "loading" : "idle");
 
     // Report stale or unknown selections without silently choosing another degree.
     const unknownSelection =
@@ -134,32 +174,7 @@ function MappingsContent() {
         router.replace(`/mappings${nextQuery ? `?${nextQuery}` : ""}`, { scroll: false });
       }
     }
-  }, [
-    catalog,
-    params,
-    router,
-    setSavedSelection,
-  ]);
-
-  // Mappings track the effective degree/university pair; a compatible faculty
-  // change leaves both references untouched, so nothing refetches.
-  useEffect(() => {
-    if (!degree || !university) return;
-    const controller = new AbortController();
-
-    getMappings(degree.name, university.name, controller.signal)
-      .then(data => {
-        // Ignore responses superseded by a newer selection pair.
-        if (controller.signal.aborted) return;
-        setResult(data);
-        setState("idle");
-      })
-      .catch(error => {
-        if (error.name !== "AbortError") setState("error");
-      });
-
-    return () => controller.abort();
-  }, [degree, university]);
+  }, [catalog, params, router, setSavedSelection]);
 
   // All selector writes go through one update so the URL, state and the
   // request-invalidating pair stay consistent.
@@ -168,8 +183,6 @@ function MappingsContent() {
     nextFaculty: Faculty | null,
     nextUniversity: University | null
   ) {
-    const requestChanged = nextDegree !== degree || nextUniversity !== university;
-
     setDegree(nextDegree);
     setFaculty(nextFaculty);
     setUniversity(nextUniversity);
@@ -179,12 +192,6 @@ function MappingsContent() {
       university: nextUniversity,
     });
     setNote("");
-
-    // Only the effective pair invalidates the loaded mappings.
-    if (requestChanged) {
-      setResult(null);
-      setState(nextDegree && nextUniversity ? "loading" : "idle");
-    }
 
     const next = new URLSearchParams(params.toString());
     next.set("faculty", nextFaculty?.name ?? "");
@@ -206,6 +213,12 @@ function MappingsContent() {
     update(next.degree, next.faculty, university);
   }
 
+  // The currently displayed pair is the catalog-validated selection.
+  const ready = degree !== null && university !== null;
+  const activeKey = ready ? pairKey(degree.name, university.name) : "";
+  const activeResult = activeKey ? results[activeKey] : null;
+  const activeError = ready && errors[activeKey] === true;
+
   // Documented prompt when a partner university is chosen without a degree (FR-20).
   const noDegreePrompt =
     !note && university && !degree
@@ -220,56 +233,62 @@ function MappingsContent() {
         <p>Explore qualifying NUS and partner course mappings for your degree and your preferred university.</p>
       </div>
 
-      {/* Catalog loading replaces page content until the selectors are ready. */}
-      {state === "loading-catalog" ? (
-        <LoadingState label="Loading choices…" />
-      ) : catalog && (
-        <div className="selectors">
-          {/* Without recorded faculties there is nothing to filter by. */}
-          {catalog.faculties.length > 0 && (
-            <FacultyCombobox
-              faculties={catalog.faculties}
-              selected={faculty}
-              onSelect={changeFaculty}
+      {catalog === null ? (
+        catalogError ? (
+          <p role="alert">{UNAVAILABLE_MESSAGE}</p>
+        ) : (
+          <LoadingState label="Loading choices…" />
+        )
+      ) : (
+        <>
+          {/* Catalog loading replaces page content until the selectors are ready. */}
+          <div className="selectors">
+            {/* Without recorded faculties there is nothing to filter by. */}
+            {catalog.faculties.length > 0 && (
+              <FacultyCombobox
+                faculties={catalog.faculties}
+                selected={faculty}
+                onSelect={changeFaculty}
+              />
+            )}
+            <DegreeCombobox
+              degrees={degreesForFaculty(catalog.degrees, faculty)}
+              selected={degree}
+              onSelect={changeDegree}
             />
-          )}
-          <DegreeCombobox
-            degrees={degreesForFaculty(catalog.degrees, faculty)}
-            selected={degree}
-            onSelect={changeDegree}
-          />
-          <UniversityCombobox
-            universities={catalog.universities}
-            selected={university}
-            onSelect={value => update(degree, faculty, value)}
-          />
-        </div>
-      )}
-      {displayNote && <p role="status" className="note">{displayNote}</p>}
-      {/* Result loading keeps the hero and selectors available. */}
-      {state === "loading" && (
-        <LoadingState variant="results" label="Loading mappings…" />
-      )}
-      {state === "error" && <p role="alert">{UNAVAILABLE_MESSAGE}</p>}
-      {state === "idle" && result && (
-        <section>
-          <div className="result-summary" role="group" aria-label="Mapping counts">
-            <p className="result-count">
-              <strong>{result.partner_module_count}</strong> mappable partner modules ·{" "}
-              <strong>{result.distinct_nus_module_count}</strong> distinct NUS modules ·{" "}
-              <strong>{result.mappings.length}</strong> mappings
-            </p>
-            <p className="result-note">
-              One NUS module can have several partner mappings, and one partner module may appear
-              in more than one mapping row.
-            </p>
+            <UniversityCombobox
+              universities={catalog.universities}
+              selected={university}
+              onSelect={value => update(degree, faculty, value)}
+            />
           </div>
-          {result.mappings.length ? (
-            <MappingRows mappings={result.mappings} />
-          ) : (
-            <MappingsEmptyState />
+          {displayNote && <p role="status" className="note">{displayNote}</p>}
+          {/* Result loading keeps the hero and selectors available. */}
+          {ready && !activeResult && !activeError && (
+            <LoadingState variant="results" label="Loading mappings…" />
           )}
-        </section>
+          {activeError && <p role="alert">{UNAVAILABLE_MESSAGE}</p>}
+          {activeResult && (
+            <section>
+              <div className="result-summary" role="group" aria-label="Mapping counts">
+                <p className="result-count">
+                  <strong>{activeResult.partner_module_count}</strong> mappable partner modules ·{" "}
+                  <strong>{activeResult.distinct_nus_module_count}</strong> distinct NUS modules ·{" "}
+                  <strong>{activeResult.mappings.length}</strong> mappings
+                </p>
+                <p className="result-note">
+                  One NUS module can have several partner mappings, and one partner module may appear
+                  in more than one mapping row.
+                </p>
+              </div>
+              {activeResult.mappings.length ? (
+                <MappingRows mappings={activeResult.mappings} />
+              ) : (
+                <MappingsEmptyState />
+              )}
+            </section>
+          )}
+        </>
       )}
     </main>
   );
