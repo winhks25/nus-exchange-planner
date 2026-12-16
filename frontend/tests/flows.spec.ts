@@ -334,3 +334,68 @@ test("Mappings leaves absent partner units blank and keeps source titles", async
   await expect(sides.first()).toContainText("4 units");
   await expect(sides.last()).not.toContainText("units");
 });
+
+for (const university of ["University of Toronto", "Yonsei University"]) {
+  test(`Mappings reuses fresh results and refreshes expired results for ${university}`, async ({ page }) => {
+    const now = new Date("2026-12-16T00:00:00Z");
+    await page.clock.setFixedTime(now);
+    await page.goto(`/mappings?degree=Computer%20Science&uni=${encodeURIComponent(university)}`);
+    const rows = university === "Yonsei University" ? 0 : CS_TORONTO_MAPPINGS;
+    await expect(page.locator(".result-count")).toContainText(`${rows} mappings`);
+    const partner = page.getByRole("combobox", { name: "Partner university" });
+    async function select(name: string) {
+      await partner.fill(name);
+      await partner.press("Enter");
+      await expect(partner).toHaveValue(name);
+      await expect(page).toHaveURL(url => url.searchParams.get("uni") === name);
+    }
+
+    // Count attempts after the initial load, including any redundant revalidation.
+    let requests = 0;
+    page.on("request", request => {
+      const url = new URL(request.url());
+      if (url.pathname === "/api/v1/mappings" && url.searchParams.get("uni") === university) requests++;
+    });
+    await select("Kyoto University");
+    await expect(page.locator(".mapping-row")).toHaveCount(1);
+    await page.clock.setFixedTime(new Date(now.getTime() + 5 * 60 * 1000 - 1));
+    await select(university);
+    await expect(page.locator(".result-count")).toContainText(`${rows} mappings`);
+    // Allow a wrongly issued asynchronous request to reach the observer.
+    await page.waitForTimeout(300);
+    expect(requests).toBe(0);
+
+    await select("Kyoto University");
+    await expect(page.locator(".mapping-row")).toHaveCount(1);
+    await page.clock.setFixedTime(new Date(now.getTime() + 5 * 60 * 1000));
+    const refreshed = page.waitForResponse(response => {
+      const url = new URL(response.url());
+      return url.pathname === "/api/v1/mappings" && url.searchParams.get("uni") === university && response.ok();
+    });
+    await select(university);
+    await refreshed;
+    await expect(page.locator(".result-count")).toContainText(`${rows} mappings`);
+    expect(requests).toBe(1);
+  });
+}
+
+test("Mappings retries a failed pair when revisited", async ({ page }) => {
+  let fail = true;
+  await page.route("**/api/v1/mappings?**", route => {
+    if (fail && new URL(route.request().url()).searchParams.get("uni") === "University of Toronto") {
+      return route.fulfill({ status: 503, contentType: "application/json", body: "{}" });
+    }
+    return route.continue();
+  });
+  await page.goto("/mappings?degree=Computer%20Science&uni=University%20of%20Toronto");
+  await expect(page.locator("main [role=alert]")).toBeVisible();
+  fail = false;
+  const partner = page.getByRole("combobox", { name: "Partner university" });
+  await partner.fill("Kyoto University");
+  await partner.press("Enter");
+  await expect(page.locator(".mapping-row")).toHaveCount(1);
+  await partner.fill("University of Toronto");
+  await partner.press("Enter");
+  await expect(page.locator(".mapping-row")).toHaveCount(CS_TORONTO_MAPPINGS);
+  await expect(page.locator("main [role=alert]")).toHaveCount(0);
+});
