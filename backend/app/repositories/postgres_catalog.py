@@ -2,8 +2,6 @@
 
 import logging
 
-import psycopg
-
 from ..database import CatalogDatabase, DatabaseError
 from ..models import (
     CatalogResponse,
@@ -223,6 +221,48 @@ order by mm.nus_module_code collate "C" asc, (to_jsonb(mm)->>'source_order')::in
 """
 
 
+# Keep the ID-based queries above usable by query-plan tooling. Runtime queries
+# resolve names and readiness in the same statement/snapshot as the result data.
+# Scalar aggregates retain status even for unknown selections and empty pairs.
+# Aggregating directly over each ordered subquery preserves result ordering.
+RECOMMENDATIONS_COMBINED_SQL = f"""
+with readiness as ({CORE_READINESS_SQL}),
+selection as ({DEGREE_ID_SQL})
+select has_degrees, has_universities, has_null_full_title,
+       exists (select 1 from selection),
+       case when has_degrees and has_universities and not has_null_full_title
+                  and exists (select 1 from selection)
+            then (
+              select coalesce(jsonb_agg(jsonb_build_array(
+                name, country, mapping_count, distinct_nus_count, partner_count
+              )), '[]'::jsonb)
+              from (
+                {RANKINGS_SQL.replace("%s", "(select id from selection)")}
+              ) ranked(name, country, mapping_count, distinct_nus_count, partner_count)
+            ) else '[]'::jsonb end
+from readiness
+"""
+
+MAPPINGS_COMBINED_SQL = f"""
+with readiness as ({CORE_READINESS_SQL}),
+selection(degree_id, university_id) as ({DEGREE_UNIVERSITY_IDS_SQL})
+select has_degrees, has_universities, has_null_full_title,
+       exists (select 1 from selection),
+       case when has_degrees and has_universities and not has_null_full_title
+                  and exists (select 1 from selection)
+            then (
+              select coalesce(jsonb_agg(jsonb_build_array(
+                nus_code, nus_title, partner_code, partner_title, partner_units, nus_units
+              )), '[]'::jsonb)
+              from (
+                {MAPPINGS_SQL.replace("%s", "(select university_id from selection)", 1)
+                             .replace("%s", "(select degree_id from selection)", 1)}
+              ) mapped(nus_code, nus_title, partner_code, partner_title, partner_units, nus_units)
+            ) else '[]'::jsonb end
+from readiness
+"""
+
+
 class PostgresCatalogRepository:
     """Serve catalog responses from the core tables when the catalog is ready."""
 
@@ -319,9 +359,8 @@ class PostgresCatalogRepository:
 
         try:
             with self._database.read_transaction("recommendations") as conn:
-                _require_ready_catalog(conn)
-                degree_id = _require_degree(conn, degree)
-                rows = conn.execute(RANKINGS_SQL, (degree_id,)).fetchall()
+                result = conn.execute(RECOMMENDATIONS_COMBINED_SQL, (degree,)).fetchone()
+                rows = _selection_rows(result, "Unknown degree")
         except DatabaseError:
             raise CatalogUnavailable(CATALOG_UNAVAILABLE_MESSAGE) from None
 
@@ -344,12 +383,8 @@ class PostgresCatalogRepository:
 
         try:
             with self._database.read_transaction("mappings") as conn:
-                _require_ready_catalog(conn)
-                selected = conn.execute(DEGREE_UNIVERSITY_IDS_SQL, (degree, university)).fetchone()
-                if selected is None:
-                    raise UnknownSelection("Unknown degree or university")
-                degree_id, university_id = selected
-                rows = conn.execute(MAPPINGS_SQL, (university_id, degree_id)).fetchall()
+                result = conn.execute(MAPPINGS_COMBINED_SQL, (degree, university)).fetchone()
+                rows = _selection_rows(result, "Unknown degree or university")
         except DatabaseError:
             raise CatalogUnavailable(CATALOG_UNAVAILABLE_MESSAGE) from None
 
@@ -374,28 +409,16 @@ class PostgresCatalogRepository:
         )
 
 
-def _require_ready_catalog(conn: psycopg.Connection) -> None:
-    """Reject an unready core catalog with a sanitized error.
+def _selection_rows(result: tuple, unknown_message: str) -> list[list]:
+    """Preserve readiness-before-selection errors, even when no data rows match."""
 
-    The catalog is ready only when it holds at least one degree, at least one
-    university, and no degree with a null full_title. The check reads only core
-    tables and runs inside the caller's read transaction.
-    """
-
-    row = conn.execute(CORE_READINESS_SQL).fetchone()
-    has_degrees, has_universities, has_null_full_title = row
+    has_degrees, has_universities, has_null_full_title, selected, rows = result
     if not has_degrees or not has_universities or has_null_full_title:
         LOG.error("Catalog core tables are not ready to serve")
         raise CatalogUnavailable(CATALOG_UNAVAILABLE_MESSAGE)
-
-
-def _require_degree(conn: psycopg.Connection, degree: str) -> int:
-    """Return the degree id or raise the shared unknown-selection error."""
-
-    row = conn.execute(DEGREE_ID_SQL, (degree,)).fetchone()
-    if row is None:
-        raise UnknownSelection("Unknown degree")
-    return int(row[0])
+    if not selected:
+        raise UnknownSelection(unknown_message)
+    return rows
 
 
 def _optional_float(value) -> float | None:
