@@ -31,6 +31,7 @@
   /*Additional Colors*/
   --gold: #ffc300;
   --silver: #f8f9fa;
+  --peach: #F2B8A0; 
 }
 
 @theme inline {
@@ -121,7 +122,7 @@ h1 {
 label {
   display: block;
   font-weight: 400;
-  color: var(--card-foreground);
+  color: var(--primary);
   margin-bottom: 9px;
 }
 input,select {
@@ -342,6 +343,9 @@ input:focus,select:focus {
 }
 .course strong {
   color: var(--card-foreground);
+}
+.mapping-row > .course:first-child strong {
+  color: var(--peach);
 }
 .course span {
   color: var(--foreground);
