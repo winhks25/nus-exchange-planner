@@ -108,22 +108,24 @@ export default function RecommendPage() {
         <LoadingState label="Loading degree programmes…" />
       ) : catalog && (
         <>
-          {/* Without recorded faculties there is nothing to filter by. */}
-          {catalog.faculties.length > 0 && (
-            <div className={styles.facultyField}>
-              <FacultyCombobox
-                faculties={catalog.faculties}
-                selected={selection.faculty}
-                onSelect={changeFaculty}
-              />
-            </div>
-          )}
-          {/* The page owns selection state; the field only presents it. */}
-          <RecommendDegreeField
-            degrees={degreesForFaculty(catalog.degrees, selection.faculty)}
-            selected={selection.degree}
-            onSelect={changeDegree}
-          />
+          <div className={styles.academicFields}>
+            {/* Without recorded faculties there is nothing to filter by. */}
+            {catalog.faculties.length > 0 && (
+              <div className={styles.facultyField}>
+                <FacultyCombobox
+                  faculties={catalog.faculties}
+                  selected={selection.faculty}
+                  onSelect={changeFaculty}
+                />
+              </div>
+            )}
+            {/* The page owns selection state; the field only presents it. */}
+            <RecommendDegreeField
+              degrees={degreesForFaculty(catalog.degrees, selection.faculty)}
+              selected={selection.degree}
+              onSelect={changeDegree}
+            />
+          </div>
           {/* Geographic filters apply to the loaded results immediately. */}
           {catalog && (
             <div className={styles.geoFilters}>
