@@ -2,6 +2,7 @@
 
 import { Suspense, useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import styles from "@/components/mappings/mappings-page.module.css";
 import MappingsEmptyState from "@/components/MappingsEmptyState";
 import DegreeCombobox from "@/components/DegreeCombobox";
 import FacultyCombobox from "@/components/FacultyCombobox";
@@ -176,7 +177,7 @@ function MappingsContent() {
   const displayNote = note || noDegreePrompt;
 
   return (
-    <main>
+    <main className={styles.page}>
       <div className="hero">
         <h1>Module Mappings</h1>
         
@@ -217,7 +218,9 @@ function MappingsContent() {
             <LoadingState variant="results" label="Loading mappings…" />
           )}
           {activeError && <p role="alert">{UNAVAILABLE_MESSAGE}</p>}
-          {activeResult && (
+          {activeResult && (activeResult.mappings.length === 0 ? (
+            <MappingsEmptyState />
+          ) : (
             <section>
               <div className="result-summary" role="group" aria-label="Mapping counts">
                 <p className="result-count">
@@ -230,25 +233,19 @@ function MappingsContent() {
                   in more than one mapping row.
                 </p>
               </div>
-              {activeResult.mappings.length ? (
-                <>
-                  <div className="mapping-legend" aria-label="Module colors">
-                    <span>
-                      <span className="mapping-legend-dot mapping-legend-dot-nus" aria-hidden="true" />
-                      NUS Module
-                    </span>
-                    <span>
-                      <span className="mapping-legend-dot mapping-legend-dot-partner" aria-hidden="true" />
-                      {university?.name} Module
-                    </span>
-                  </div>
-                  <MappingRows mappings={activeResult.mappings} />
-                </>
-              ) : (
-                <MappingsEmptyState />
-              )}
+              <div className="mapping-legend" aria-label="Module colors">
+                <span>
+                  <span className="mapping-legend-dot mapping-legend-dot-nus" aria-hidden="true" />
+                  NUS Module
+                </span>
+                <span>
+                  <span className="mapping-legend-dot mapping-legend-dot-partner" aria-hidden="true" />
+                  {university?.name} Module
+                </span>
+              </div>
+              <MappingRows mappings={activeResult.mappings} />
             </section>
-          )}
+          ))}
         </>
       )}
     </main>
