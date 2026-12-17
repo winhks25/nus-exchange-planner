@@ -399,3 +399,36 @@ test("Mappings retries a failed pair when revisited", async ({ page }) => {
   await expect(page.locator(".mapping-row")).toHaveCount(CS_TORONTO_MAPPINGS);
   await expect(page.locator("main [role=alert]")).toHaveCount(0);
 });
+
+test("query cache reuses catalog and results across page navigation", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", error => errors.push(error.message));
+  await page.goto("/");
+  const picker = page.getByRole("combobox", { name: "Degree Programme" });
+  await picker.fill("Computer Science");
+  await picker.press("Enter");
+  await expect(page.getByRole("article")).toHaveCount(5);
+  await page.getByRole("article").first().getByRole("link", { name: /View Mappings/ }).click();
+  await expect(page.locator(".mapping-row")).toHaveCount(CS_TORONTO_MAPPINGS);
+
+  // Once warmed, navigation must work without another API request.
+  const requests: string[] = [];
+  page.on("request", request => {
+    if (request.url().includes("/api/v1/")) requests.push(request.url());
+  });
+  const nav = page.getByRole("navigation", { name: "Primary" });
+  await nav.getByRole("link", { name: "Universities", exact: true }).click();
+  await expect(page).toHaveURL(/\/universities$/);
+  await expect(page.getByRole("article")).toHaveCount(5);
+  await nav.getByRole("link", { name: "Mappings", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Module mappings." })).toBeVisible();
+  await expect(page.locator(".mapping-row")).toHaveCount(CS_TORONTO_MAPPINGS);
+  await nav.getByRole("link", { name: "Recommend", exact: true }).click();
+  await expect(page.getByTestId("recommend-hero")).toBeVisible();
+  await picker.fill("Computer Science");
+  await picker.press("Enter");
+  await expect(page.getByRole("article")).toHaveCount(5);
+  await page.waitForTimeout(300);
+  expect(requests).toEqual([]);
+  expect(errors).toEqual([]);
+});

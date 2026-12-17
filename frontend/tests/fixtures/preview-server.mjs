@@ -1,4 +1,4 @@
-import { readFileSync, existsSync } from "node:fs";
+import { readFileSync, existsSync, statSync } from "node:fs";
 import { createServer } from "node:http";
 import { registerHooks } from "node:module";
 import { dirname, join, resolve } from "node:path";
@@ -25,12 +25,14 @@ function resolveSource(specifier, parentURL) {
     join(target, "index.ts"),
     join(target, "index.tsx"),
   ];
-  const found = candidates.find(candidate => existsSync(candidate));
+  const found = candidates.find(candidate => existsSync(candidate) && statSync(candidate).isFile());
   return found ? pathToFileURL(found).href : null;
 }
 
 registerHooks({
   resolve(specifier, context, nextResolve) {
+    // Node ESM needs the extension for Next's CommonJS entry point.
+    if (specifier === "next/link") return nextResolve("next/link.js", context);
     const source = resolveSource(specifier, context.parentURL);
     return source ? { url: source, shortCircuit: true } : nextResolve(specifier, context);
   },

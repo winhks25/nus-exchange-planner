@@ -9,7 +9,7 @@ import LoadingState from "@/components/loading/LoadingState";
 import MappingRows from "@/components/MappingRows";
 import UniversityCombobox from "@/components/UniversityCombobox";
 import { useMappingsSelection } from "@/components/mappings/MappingsSelectionProvider";
-import { getCatalog, getMappings, UNAVAILABLE_MESSAGE } from "@/lib/api";
+import { UNAVAILABLE_MESSAGE } from "@/lib/api";
 import {
   degreeBelongsToFaculty,
   degreesForFaculty,
@@ -17,56 +17,27 @@ import {
   selectDegree,
   selectFaculty,
 } from "@/lib/faculty-selection";
+import { useCatalog, useMappings } from "@/lib/queries";
 import { mergeMappingsParams } from "@/lib/mappings-navigation";
-import type { Catalog, Degree, Faculty, MappingResult, University } from "@/lib/types";
-
-// Delimits the two name strings that make up a mappings request key.
-const PAIR_SEP = "\u0000";
-// Reuse successful answers for five minutes while this page stays mounted.
-// Expired answers remain visible while revisiting the pair refreshes them.
-const MAPPINGS_FRESHNESS_MS = 5 * 60 * 1000;
-
-// Stable request/display key for a degree/university pair of names.
-function pairKey(degreeName: string | null | undefined, universityName: string | null | undefined) {
-  return `${degreeName ?? ""}${PAIR_SEP}${universityName ?? ""}`;
-}
+import type { Degree, Faculty, University } from "@/lib/types";
 
 function MappingsContent() {
   const router = useRouter();
   const params = useSearchParams();
   const { selection: savedSelection, setSelection: setSavedSelection } = useMappingsSelection();
 
-  const [catalog, setCatalog] = useState<Catalog | null>(null);
-  const [catalogError, setCatalogError] = useState(false);
+  const catalogQuery = useCatalog();
+  const catalog = catalogQuery.data;
   const [degree, setDegree] = useState<Degree | null>(null);
   const [faculty, setFaculty] = useState<Faculty | null>(null);
   const [university, setUniversity] = useState<University | null>(null);
   const [note, setNote] = useState("");
-  // Results and errors are keyed by pair so hydrating the catalog, switching
-  // selections, or re-entering a known pair never wipes an answered pair.
-  const [results, setResults] = useState<Record<string, MappingResult>>({});
-  const [errors, setErrors] = useState<Record<string, boolean>>({});
-  const receivedAt = useRef(new Map<string, number>());
-
   const appliedUrl = useRef<string | null>(null);
 
   const readSavedSelection = useEffectEvent(() => savedSelection);
 
-  // Fetch the full catalog on initial mount with cancellation.
-  useEffect(() => {
-    const controller = new AbortController();
-
-    getCatalog(controller.signal)
-      .then(setCatalog)
-      .catch(error => {
-        if (error.name !== "AbortError") setCatalogError(true);
-      });
-
-    return () => controller.abort();
-  }, []);
-
   // Derive the effective degree/university pair from the URL plus remembered
-  // state. The network effect below depends only on these strings.
+  // state. Query keys depend only on these strings.
   const effective = useMemo(
     () => mergeMappingsParams(params, savedSelection),
     [params, savedSelection]
@@ -74,38 +45,8 @@ function MappingsContent() {
   const effectiveDegreeName = effective.degreeName;
   const effectiveUniversityName = effective.universityName;
 
-  // Start the mappings request as soon as the effective pair is known, in
-  // parallel with the catalog. The effect is keyed only by the pair's stable
-  // strings, so catalog hydration (which does not change them) never issues a
-  // second call. Each run owns an AbortController cleared on cleanup, so a
-  // newer selection or clearing the pair cancels the older request.
-  useEffect(() => {
-    if (!effectiveDegreeName || !effectiveUniversityName) return;
-
-    const key = pairKey(effectiveDegreeName, effectiveUniversityName);
-    const lastReceived = receivedAt.current.get(key);
-    if (lastReceived !== undefined && Date.now() - lastReceived < MAPPINGS_FRESHNESS_MS) return;
-    const controller = new AbortController();
-
-    getMappings(effectiveDegreeName, effectiveUniversityName, controller.signal)
-      .then(data => {
-        if (controller.signal.aborted) return;
-        receivedAt.current.set(key, Date.now());
-        setResults(prev => ({ ...prev, [key]: data }));
-        setErrors(prev => {
-          if (!prev[key]) return prev;
-          const next = { ...prev };
-          delete next[key];
-          return next;
-        });
-      })
-      .catch(error => {
-        if (error.name === "AbortError") return;
-        setErrors(prev => ({ ...prev, [key]: true }));
-      });
-
-    return () => controller.abort();
-  }, [effectiveDegreeName, effectiveUniversityName]);
+  // Fetch in parallel with the catalog, including on deep links.
+  const mappingsQuery = useMappings(effectiveDegreeName, effectiveUniversityName);
 
   // Hydrate selections by merging URL search parameters with remembered selections.
   useEffect(() => {
@@ -222,9 +163,10 @@ function MappingsContent() {
 
   // The currently displayed pair is the catalog-validated selection.
   const ready = degree !== null && university !== null;
-  const activeKey = ready ? pairKey(degree.name, university.name) : "";
-  const activeResult = activeKey ? results[activeKey] : null;
-  const activeError = ready && errors[activeKey] === true;
+  const pairMatches = ready && degree.name === effectiveDegreeName &&
+    university.name === effectiveUniversityName;
+  const activeResult = pairMatches ? mappingsQuery.data : undefined;
+  const activeError = pairMatches && mappingsQuery.isError;
 
   // Documented prompt when a partner university is chosen without a degree (FR-20).
   const noDegreePrompt =
@@ -240,8 +182,8 @@ function MappingsContent() {
         <p>Explore qualifying NUS and partner course mappings for your degree and your preferred university.</p>
       </div>
 
-      {catalog === null ? (
-        catalogError ? (
+      {!catalog ? (
+        catalogQuery.isError ? (
           <p role="alert">{UNAVAILABLE_MESSAGE}</p>
         ) : (
           <LoadingState label="Loading choices…" />

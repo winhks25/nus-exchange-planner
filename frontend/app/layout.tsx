@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import QueryProvider from "@/components/QueryProvider";
 import AppShell from "@/components/layout/AppShell";
 import { MappingsSelectionProvider } from "@/components/mappings/MappingsSelectionProvider";
 import "./globals.css";
@@ -12,9 +13,11 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en">
       <body>
-        <MappingsSelectionProvider>
-          <AppShell>{children}</AppShell>
-        </MappingsSelectionProvider>
+        <QueryProvider>
+          <MappingsSelectionProvider>
+            <AppShell>{children}</AppShell>
+          </MappingsSelectionProvider>
+        </QueryProvider>
       </body>
     </html>
   );

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import type { Recommendation } from "@/lib/types";
@@ -56,10 +57,10 @@ export default function UniversityCard({
       </CardContent>
 
       <CardFooter className={styles.cardFooter}>
-        {/* One plain anchor keeps the deep link and focus stop intact. */}
-        <a className={styles.cardAction} href={href}>
+        {/* Client navigation preserves the shared query cache. */}
+        <Link className={styles.cardAction} href={href}>
           {"View Mappings -->"}
-        </a>
+        </Link>
       </CardFooter>
     </Card>
   );
