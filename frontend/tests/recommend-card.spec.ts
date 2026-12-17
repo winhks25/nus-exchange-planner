@@ -49,7 +49,7 @@ test("each tier shows real details, two counts and one encoded action", async ({
   await expect(first).toContainText("9 Partner University Modules");
 
   // mapping_count is retained in data but never rendered as a card metric.
-  await expect(cards.nth(4)).not.toContainText("22");
+  await expect(cards.nth(3)).not.toContainText("22");
   await expect(first).not.toContainText("distinct");
   await expect(first).not.toContainText("mappable");
 
@@ -70,16 +70,16 @@ test("each tier shows real details, two counts and one encoded action", async ({
   }
 });
 
-test("zero and one counts keep the exact plural labels", async ({ page }) => {
+test("universities with zero mappable modules are hidden and remaining ranks start at one", async ({ page }) => {
   await openRecommendWithFixtures(page, { recommendations: [zeroCount, oneCount] });
 
   const cards = page.getByRole("article");
-  await expect(cards).toHaveCount(2);
-  await expect(cards.nth(0)).toContainText("0 NUS Modules");
-  await expect(cards.nth(0)).toContainText("0 Partner University Modules");
-  await expect(cards.nth(1)).toContainText("1 NUS Modules");
-  await expect(cards.nth(1)).toContainText("1 Partner University Modules");
-  await expect(cards.nth(1)).not.toContainText("7");
+  await expect(cards).toHaveCount(1);
+  await expect(page.getByText(zeroCount.university)).toHaveCount(0);
+  await expect(cards.first()).toContainText("#1");
+  await expect(cards.first()).toContainText("1 NUS Modules");
+  await expect(cards.first()).toContainText("1 Partner University Modules");
+  await expect(cards.first()).not.toContainText("7");
 });
 
 test("long names and countries stay complete above the action", async ({ page }) => {
@@ -147,4 +147,12 @@ test("card link supports keyboard navigation", async ({ page }) => {
   await link.focus();
   await link.press("Enter");
   await expect(page).toHaveURL(/\/mappings\?degree=Computer%20Science&uni=University%20of%20Aurora%20Bay/);
+});
+
+test("a degree with only zero-mapping universities shows no recommendation cards", async ({ page }) => {
+  await openRecommendWithFixtures(page, { recommendations: [zeroCount] });
+
+  await expect(page.getByRole("article")).toHaveCount(0);
+  await expect(page.getByText(zeroCount.university)).toHaveCount(0);
+  await expect(page.getByText("No universities match the selected geography.")).toHaveCount(0);
 });

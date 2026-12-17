@@ -116,13 +116,15 @@ export const longNameRecommendations: Recommendation[] = [
   },
 ];
 
+const mappableRecommendations = apiRecommendations.filter(item => item.partner_module_count > 0);
+
 export const recommendationResultVariants = {
   zero: [],
-  one: apiRecommendations.slice(0, 1),
-  two: apiRecommendations.slice(0, 2),
-  five: apiRecommendations.slice(0, 5),
-  six: apiRecommendations.slice(0, 6),
-  seven: apiRecommendations.slice(0, 7),
+  one: mappableRecommendations.slice(0, 1),
+  two: mappableRecommendations.slice(0, 2),
+  five: mappableRecommendations.slice(0, 5),
+  six: mappableRecommendations.slice(0, 6),
+  seven: mappableRecommendations.slice(0, 7),
 } satisfies Record<string, Recommendation[]>;
 
 export const fixtureCatalog: Catalog = {

@@ -35,7 +35,12 @@ export default function RecommendPage() {
   const [geo, setGeo] = useState<GeoSelection>(EMPTY_GEO_SELECTION);
   const [touched, setTouched] = useState(false);
   const recommendationsQuery = useRecommendations(selection.degree?.name ?? null);
-  const results = recommendationsQuery.data?.recommendations;
+  const results = useMemo(
+    () => recommendationsQuery.data?.recommendations.filter(
+      recommendation => recommendation.partner_module_count > 0,
+    ),
+    [recommendationsQuery.data],
+  );
 
   // Catalog metadata supplies each recommendation university's geography.
   const universityGeo = useMemo(() => {

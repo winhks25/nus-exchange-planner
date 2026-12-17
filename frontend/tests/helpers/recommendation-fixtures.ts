@@ -77,7 +77,8 @@ export async function openRecommendWithFixtures(
   const fixtures = await installRecommendationFixtures(page, options);
 
   await page.goto("/");
-  await selectDegree(page, fixtures.degree.name, fixtures.recommendations.length);
+  const mappableCount = fixtures.recommendations.filter(item => item.partner_module_count > 0).length;
+  await selectDegree(page, fixtures.degree.name, mappableCount);
 
   return fixtures;
 }
