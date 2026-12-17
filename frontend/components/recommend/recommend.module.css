@@ -388,6 +388,7 @@
   max-width: 100%;
   min-height: 270px;
   padding: 30px;
+  border-color: var(--gold);
 }
 
 .cardSecondary {
@@ -395,6 +396,7 @@
   max-width: 100%;
   min-height: 214px;
   padding: 24px;
+  border-color: var(--silver);
 }
 
 .cardCompact {

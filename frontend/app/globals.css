@@ -27,6 +27,10 @@
   --ring: 	#a9d7fa;
   --placeholder: #aeb1b5;
   --radius: 0.35rem;
+
+  /*Additional Colors*/
+  --gold: #ffc300;
+  --silver: #f8f9fa;
 }
 @theme inline {
   --font-sans: var(--font-system);
