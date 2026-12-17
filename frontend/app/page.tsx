@@ -147,7 +147,7 @@ export default function RecommendPage() {
       )}
       {(catalogQuery.isError || recommendationsQuery.isError) && <p role="alert">{UNAVAILABLE_MESSAGE}</p>}
       {catalog && !selection.degree && touched && (
-        <p>Choose a degree to see results.</p>
+        <p className="mt-2 text-center">Choose a degree to see results.</p>
       )}
       {selection.degree && results && (
         geoFilteredEmpty ? (
