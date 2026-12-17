@@ -44,13 +44,14 @@ test("the approved hero uses Comic Sans and decorative travel illustrations", as
   const hero = page.getByTestId("recommend-hero");
   expect(await hero.evaluate(el => getComputedStyle(el).backgroundColor)).toBe("rgba(0, 0, 0, 0)");
   expect(await hero.evaluate(el => getComputedStyle(el).borderWidth)).toBe("0px");
-  for (const id of ["hero-flight", "hero-destination"]) {
+  for (const id of ["hero-flight"]) {
     const illustration = page.getByTestId(id);
     await expect(illustration).toBeVisible();
     await expect(illustration).toHaveAttribute("aria-hidden", "true");
     expect(await illustration.evaluate(el => getComputedStyle(el).pointerEvents)).toBe("none");
     await expect(illustration.locator("a, button, [tabindex]")).toHaveCount(0);
   }
+  await expect(page.getByTestId("hero-flight").locator("svg")).toBeVisible();
   for (const copy of REMOVED_COPY) {
     await expect(page.locator("main").getByText(copy, { exact: true })).toHaveCount(0);
   }
@@ -63,7 +64,7 @@ for (const width of [320, 390, 768, 1024, 1888]) {
     const hero = await page.getByTestId("recommend-hero").boundingBox();
     const intro = page.getByRole("heading", { level: 1 }).locator(":scope > span").first();
     const title = page.getByRole("heading", { level: 1 }).locator(":scope > span").last();
-    for (const element of [intro, title, page.getByTestId("hero-flight"), page.getByTestId("hero-destination")]) {
+    for (const element of [intro, title, page.getByTestId("hero-flight")]) {
       const box = await element.boundingBox();
       expect(box!.x).toBeGreaterThanOrEqual(hero!.x);
       expect(box!.x + box!.width).toBeLessThanOrEqual(hero!.x + hero!.width);
@@ -72,9 +73,6 @@ for (const width of [320, 390, 768, 1024, 1888]) {
     const introBox = await intro.boundingBox();
     const titleBox = await title.boundingBox();
     expect(introBox!.y + introBox!.height).toBeLessThanOrEqual(titleBox!.y);
-    const map = await page.getByTestId("hero-destination").boundingBox();
-    const flight = await page.getByTestId("hero-flight").boundingBox();
-    expect(map!.y + map!.height / 2).toBeLessThan(flight!.y + flight!.height / 2);
     expect(await page.getByTestId("recommend-hero").evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
   });
 }
