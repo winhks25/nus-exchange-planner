@@ -51,3 +51,42 @@ six explicit memberships and their legacy labels by programme name. Reapplying
 the script leaves exactly six links. Verified the application's catalog SQL and
 the running local `/api/v1/catalog`: all six degrees return `faculty_ids: [1]`,
 matching School of Computing. No frontend changes were needed.
+
+## Production API access repair — 2026-12-17
+
+The public catalog endpoint returned 503 with `Database catalog failed: PoolTimeout`,
+while the local API could query Singapore successfully. Singapore had no
+`catalog_reader` role, table grants, or SELECT policies after the import.
+
+Applied `scripts/repair-catalog-reader.sql` to restore the read-only role and
+SELECT policies on the eleven catalog tables, keeping RLS enabled. Provisioned
+a separate login password outside source control and updated the API project's
+Production `DATABASE_URL` secret to use that role on the Singapore transaction
+pooler. No owner credentials were deployed. Verified catalog, recommendations,
+and mappings using the restricted login, including denied INSERT privileges.
+
+The backend production deployment was refreshed to load the repaired connection.
+This supersedes the earlier statement that production database routing was
+unconfirmed. The frontend deployment and stored catalog rows were not changed
+by this repair.
+
+Post-deployment verification: all three public API routes returned HTTP 200
+with the website's expected CORS origin. The live catalog contains 11 faculties,
+56 programmes, and 105 universities. Browser verification confirmed programme
+selection loads recommendations and View Mappings renders course rows. The
+backend database failure and application repository suites passed (17 tests).
+
+## Directory images — 2026-12-17
+
+Populated `image` and `image_attribution` for all 105 university records using
+`data/exchange-enhancements/directory-images.json` and
+`backend/scripts/sync_directory_images.py`. Sources include institutional website
+images, logos, and official-domain icons. The five obsolete Sydney Storage image
+links were replaced. Images remain hosted at their sources: the connected
+Management API token cannot retrieve Storage upload credentials (HTTP 403).
+
+Deployed the directory card update: logos fit without cropping or enlargement,
+images decode asynchronously, and a failed old URL no longer prevents a new URL
+from loading. Production browser verification scrolled through all cards and
+confirmed 105/105 images decoded, zero failed-image fallbacks. TypeScript and
+script lint checks passed, as did the production build.
