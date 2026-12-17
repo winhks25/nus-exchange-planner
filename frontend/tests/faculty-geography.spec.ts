@@ -117,3 +117,23 @@ test("filters remain usable on a narrow phone", async ({ page }) => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   }
 });
+
+test("university geographic dropdown closes on surrounding empty space", async ({ page }) => {
+  await page.goto("/universities");
+  const continent = page.getByRole("button", { name: "Continent", exact: true });
+  await continent.click();
+  await page.getByRole("checkbox", { name: "Asia", exact: true }).check();
+  await expect(continent).toHaveAttribute("aria-expanded", "true");
+
+  // Empty space below the adjacent country control is still inside the filter row.
+  const country = await page.getByRole("button", { name: "Country", exact: true }).boundingBox();
+  if (!country) throw new Error("Country filter is missing");
+  await page.mouse.click(country.x + country.width / 2, country.y + country.height + 80);
+  await expect(continent).toHaveAttribute("aria-expanded", "false");
+  await expect(continent).toHaveText("1 selected");
+
+  await continent.click();
+  await expect(page.getByRole("checkbox", { name: "Asia", exact: true })).toBeChecked();
+  await page.getByRole("heading", { level: 1 }).click();
+  await expect(continent).toHaveAttribute("aria-expanded", "false");
+});

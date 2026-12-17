@@ -22,6 +22,19 @@ function GeoMultiSelect({ label, placeholder, options, selected, onChange, open,
   const labelId = `${id}-label`;
   const panelId = `${id}-panel`;
   const toggleRef = useRef<HTMLButtonElement>(null);
+  const root = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+
+    function closeOutside(event: PointerEvent) {
+      if (event.target instanceof Node && !root.current?.contains(event.target)) {
+        setOpen(false);
+      }
+    }
+    document.addEventListener("pointerdown", closeOutside);
+    return () => document.removeEventListener("pointerdown", closeOutside);
+  }, [open, setOpen]);
 
   function toggle(value: string) {
     onChange(
@@ -30,7 +43,7 @@ function GeoMultiSelect({ label, placeholder, options, selected, onChange, open,
   }
 
   return (
-    <div className="geo-filter">
+    <div ref={root} className="geo-filter">
       <span id={labelId} className="label-text">
         {label}
       </span>
@@ -116,18 +129,8 @@ export default function GeographicFilters({
   onCitiesChange,
 }: Props) {
   const [openCategory, setOpenCategory] = useState<string | null>(null);
-  const root = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    function closeOutside(event: PointerEvent) {
-      if (event.target instanceof Node && !root.current?.contains(event.target)) {
-        setOpenCategory(null);
-      }
-    }
-    document.addEventListener("pointerdown", closeOutside);
-    return () => document.removeEventListener("pointerdown", closeOutside);
-  }, []);
   return (
-    <div ref={root} className="geo-filters" role="group" aria-label="Geographic filters">
+    <div className="geo-filters" role="group" aria-label="Geographic filters">
       <GeoMultiSelect
         open={openCategory === "continent"}
         setOpen={open => setOpenCategory(open ? "continent" : null)}

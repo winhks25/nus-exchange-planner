@@ -218,6 +218,7 @@ input:focus,select:focus {
   gap: 24px;
 }
 .geo-filter {
+  align-self: flex-start;
   flex: 1 1 180px;
   min-width: 0;
 }
