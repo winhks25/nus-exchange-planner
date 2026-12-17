@@ -16,7 +16,7 @@ export default function DegreeCombobox({
   degrees,
   selected,
   onSelect,
-  label = "Degree programme",
+  label = "Degree Programme",
   placeholder = "Search degree programmes",
 }: Props) {
   return (

@@ -11,7 +11,7 @@ type Props = {
   label?: string;
 };
 
-export default function UniversityCombobox({ universities, selected, onSelect, label = "Partner university" }: Props) {
+export default function UniversityCombobox({ universities, selected, onSelect, label = "Partner University" }: Props) {
   const options = useMemo(
     () => [...universities].sort((a, b) => a.name.localeCompare(b.name)),
     [universities]
