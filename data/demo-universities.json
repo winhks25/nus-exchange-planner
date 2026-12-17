@@ -1,0 +1,906 @@
+{
+  "description": "Real university identities used with synthetic demo course mappings; not a verified NUS exchange partner list.",
+  "identity_directory": "https://github.com/Hipo/university-domains-list",
+  "universities": [
+    {
+      "ordinal": 0,
+      "legacy_name": "Tokyo Exchange University",
+      "name": "The University of Tokyo",
+      "continent": "Asia",
+      "country": "Japan",
+      "city": "Tokyo",
+      "website": "https://u-tokyo.ac.jp/"
+    },
+    {
+      "ordinal": 1,
+      "legacy_name": "Kyoto Exchange University",
+      "name": "Doshisha University",
+      "continent": "Asia",
+      "country": "Japan",
+      "city": "Kyoto",
+      "website": "https://doshisha.ac.jp/"
+    },
+    {
+      "ordinal": 2,
+      "legacy_name": "Seoul Exchange University",
+      "name": "Seoul National University",
+      "continent": "Asia",
+      "country": "South Korea",
+      "city": "Seoul",
+      "website": "https://snu.ac.kr/"
+    },
+    {
+      "ordinal": 3,
+      "legacy_name": "Busan Exchange University",
+      "name": "Pusan National University",
+      "continent": "Asia",
+      "country": "South Korea",
+      "city": "Busan",
+      "website": "https://pusan.ac.kr/"
+    },
+    {
+      "ordinal": 4,
+      "legacy_name": "Beijing Exchange University",
+      "name": "Peking University",
+      "continent": "Asia",
+      "country": "China",
+      "city": "Beijing",
+      "website": "https://pku.edu.cn/"
+    },
+    {
+      "ordinal": 5,
+      "legacy_name": "Shanghai Exchange University",
+      "name": "Fudan University",
+      "continent": "Asia",
+      "country": "China",
+      "city": "Shanghai",
+      "website": "https://fudan.edu.cn/"
+    },
+    {
+      "ordinal": 6,
+      "legacy_name": "Taipei Exchange University",
+      "name": "National Taiwan University",
+      "continent": "Asia",
+      "country": "Taiwan",
+      "city": "Taipei",
+      "website": "https://ntu.edu.tw/"
+    },
+    {
+      "ordinal": 7,
+      "legacy_name": "Kaohsiung Exchange University",
+      "name": "National Sun Yat-sen University",
+      "continent": "Asia",
+      "country": "Taiwan",
+      "city": "Kaohsiung",
+      "website": "https://nsysu.edu.tw/"
+    },
+    {
+      "ordinal": 8,
+      "legacy_name": "Mumbai Exchange University",
+      "name": "Indian Institute of Technology Bombay",
+      "continent": "Asia",
+      "country": "India",
+      "city": "Mumbai",
+      "website": "https://iitb.ac.in/"
+    },
+    {
+      "ordinal": 9,
+      "legacy_name": "Bengaluru Exchange University",
+      "name": "Indian Institute of Science",
+      "continent": "Asia",
+      "country": "India",
+      "city": "Bengaluru",
+      "website": "https://iisc.ac.in/"
+    },
+    {
+      "ordinal": 10,
+      "legacy_name": "Bangkok Exchange University",
+      "name": "Chulalongkorn University",
+      "continent": "Asia",
+      "country": "Thailand",
+      "city": "Bangkok",
+      "website": "https://chula.ac.th/"
+    },
+    {
+      "ordinal": 11,
+      "legacy_name": "Chiang Mai Exchange University",
+      "name": "Chiang Mai University",
+      "continent": "Asia",
+      "country": "Thailand",
+      "city": "Chiang Mai",
+      "website": "https://cmu.ac.th/"
+    },
+    {
+      "ordinal": 12,
+      "legacy_name": "Kuala Lumpur Exchange University",
+      "name": "Universiti Malaya",
+      "continent": "Asia",
+      "country": "Malaysia",
+      "city": "Kuala Lumpur",
+      "website": "https://um.edu.my/"
+    },
+    {
+      "ordinal": 13,
+      "legacy_name": "Penang Exchange University",
+      "name": "Universiti Sains Malaysia",
+      "continent": "Asia",
+      "country": "Malaysia",
+      "city": "George Town",
+      "website": "https://usm.my/"
+    },
+    {
+      "ordinal": 14,
+      "legacy_name": "Jakarta Exchange University",
+      "name": "Universitas Indonesia",
+      "continent": "Asia",
+      "country": "Indonesia",
+      "city": "Depok",
+      "website": "https://ui.ac.id/"
+    },
+    {
+      "ordinal": 15,
+      "legacy_name": "Bandung Exchange University",
+      "name": "Institut Teknologi Bandung",
+      "continent": "Asia",
+      "country": "Indonesia",
+      "city": "Bandung",
+      "website": "https://itb.ac.id/"
+    },
+    {
+      "ordinal": 16,
+      "legacy_name": "Hanoi Exchange University",
+      "name": "Hanoi University of Science and Technology",
+      "continent": "Asia",
+      "country": "Vietnam",
+      "city": "Hanoi",
+      "website": "https://hust.edu.vn/"
+    },
+    {
+      "ordinal": 17,
+      "legacy_name": "Ho Chi Minh City Exchange University",
+      "name": "Vietnam National University, Ho Chi Minh City",
+      "continent": "Asia",
+      "country": "Vietnam",
+      "city": "Ho Chi Minh City",
+      "website": "https://vnuhcm.edu.vn/"
+    },
+    {
+      "ordinal": 18,
+      "legacy_name": "Manila Exchange University",
+      "name": "University of the Philippines Manila",
+      "continent": "Asia",
+      "country": "Philippines",
+      "city": "Manila",
+      "website": "https://upm.edu.ph/"
+    },
+    {
+      "ordinal": 19,
+      "legacy_name": "Cebu Exchange University",
+      "name": "University of San Carlos",
+      "continent": "Asia",
+      "country": "Philippines",
+      "city": "Cebu City",
+      "website": "https://usc.edu.ph/"
+    },
+    {
+      "ordinal": 20,
+      "legacy_name": "London Exchange University",
+      "name": "Imperial College London",
+      "continent": "Europe",
+      "country": "United Kingdom",
+      "city": "London",
+      "website": "https://imperial.ac.uk/"
+    },
+    {
+      "ordinal": 21,
+      "legacy_name": "Edinburgh Exchange University",
+      "name": "The University of Edinburgh",
+      "continent": "Europe",
+      "country": "United Kingdom",
+      "city": "Edinburgh",
+      "website": "https://ed.ac.uk/"
+    },
+    {
+      "ordinal": 22,
+      "legacy_name": "Paris Exchange University",
+      "name": "Sorbonne University",
+      "continent": "Europe",
+      "country": "France",
+      "city": "Paris",
+      "website": "https://sorbonne-universite.fr/"
+    },
+    {
+      "ordinal": 23,
+      "legacy_name": "Lyon Exchange University",
+      "name": "Claude Bernard University Lyon 1",
+      "continent": "Europe",
+      "country": "France",
+      "city": "Villeurbanne",
+      "website": "https://univ-lyon1.fr/"
+    },
+    {
+      "ordinal": 24,
+      "legacy_name": "Berlin Exchange University",
+      "name": "Humboldt University of Berlin",
+      "continent": "Europe",
+      "country": "Germany",
+      "city": "Berlin",
+      "website": "https://hu-berlin.de/"
+    },
+    {
+      "ordinal": 25,
+      "legacy_name": "Munich Exchange University",
+      "name": "Technical University of Munich",
+      "continent": "Europe",
+      "country": "Germany",
+      "city": "Munich",
+      "website": "https://tum.de/"
+    },
+    {
+      "ordinal": 26,
+      "legacy_name": "Rome Exchange University",
+      "name": "Sapienza University of Rome",
+      "continent": "Europe",
+      "country": "Italy",
+      "city": "Rome",
+      "website": "https://uniroma1.it/"
+    },
+    {
+      "ordinal": 27,
+      "legacy_name": "Milan Exchange University",
+      "name": "Politecnico di Milano",
+      "continent": "Europe",
+      "country": "Italy",
+      "city": "Milan",
+      "website": "https://polimi.it/"
+    },
+    {
+      "ordinal": 28,
+      "legacy_name": "Madrid Exchange University",
+      "name": "Complutense University of Madrid",
+      "continent": "Europe",
+      "country": "Spain",
+      "city": "Madrid",
+      "website": "https://ucm.es/"
+    },
+    {
+      "ordinal": 29,
+      "legacy_name": "Barcelona Exchange University",
+      "name": "University of Barcelona",
+      "continent": "Europe",
+      "country": "Spain",
+      "city": "Barcelona",
+      "website": "https://ub.edu/"
+    },
+    {
+      "ordinal": 30,
+      "legacy_name": "Amsterdam Exchange University",
+      "name": "University of Amsterdam",
+      "continent": "Europe",
+      "country": "Netherlands",
+      "city": "Amsterdam",
+      "website": "https://uva.nl/"
+    },
+    {
+      "ordinal": 31,
+      "legacy_name": "Delft Exchange University",
+      "name": "Delft University of Technology",
+      "continent": "Europe",
+      "country": "Netherlands",
+      "city": "Delft",
+      "website": "https://tudelft.nl/"
+    },
+    {
+      "ordinal": 32,
+      "legacy_name": "Stockholm Exchange University",
+      "name": "Stockholm University",
+      "continent": "Europe",
+      "country": "Sweden",
+      "city": "Stockholm",
+      "website": "https://su.se/"
+    },
+    {
+      "ordinal": 33,
+      "legacy_name": "Lund Exchange University",
+      "name": "Lund University",
+      "continent": "Europe",
+      "country": "Sweden",
+      "city": "Lund",
+      "website": "https://lu.se/"
+    },
+    {
+      "ordinal": 34,
+      "legacy_name": "Oslo Exchange University",
+      "name": "University of Oslo",
+      "continent": "Europe",
+      "country": "Norway",
+      "city": "Oslo",
+      "website": "https://uio.no/"
+    },
+    {
+      "ordinal": 35,
+      "legacy_name": "Bergen Exchange University",
+      "name": "University of Bergen",
+      "continent": "Europe",
+      "country": "Norway",
+      "city": "Bergen",
+      "website": "https://uib.no/"
+    },
+    {
+      "ordinal": 36,
+      "legacy_name": "Copenhagen Exchange University",
+      "name": "University of Copenhagen",
+      "continent": "Europe",
+      "country": "Denmark",
+      "city": "Copenhagen",
+      "website": "https://ku.dk/"
+    },
+    {
+      "ordinal": 37,
+      "legacy_name": "Aarhus Exchange University",
+      "name": "Aarhus University",
+      "continent": "Europe",
+      "country": "Denmark",
+      "city": "Aarhus",
+      "website": "https://au.dk/"
+    },
+    {
+      "ordinal": 38,
+      "legacy_name": "Helsinki Exchange University",
+      "name": "University of Helsinki",
+      "continent": "Europe",
+      "country": "Finland",
+      "city": "Helsinki",
+      "website": "https://helsinki.fi/"
+    },
+    {
+      "ordinal": 39,
+      "legacy_name": "Turku Exchange University",
+      "name": "University of Turku",
+      "continent": "Europe",
+      "country": "Finland",
+      "city": "Turku",
+      "website": "https://utu.fi/"
+    },
+    {
+      "ordinal": 40,
+      "legacy_name": "Zurich Exchange University",
+      "name": "ETH Zurich",
+      "continent": "Europe",
+      "country": "Switzerland",
+      "city": "Zurich",
+      "website": "https://ethz.ch/"
+    },
+    {
+      "ordinal": 41,
+      "legacy_name": "Geneva Exchange University",
+      "name": "University of Geneva",
+      "continent": "Europe",
+      "country": "Switzerland",
+      "city": "Geneva",
+      "website": "https://unige.ch/"
+    },
+    {
+      "ordinal": 42,
+      "legacy_name": "Vienna Exchange University",
+      "name": "University of Vienna",
+      "continent": "Europe",
+      "country": "Austria",
+      "city": "Vienna",
+      "website": "https://univie.ac.at/"
+    },
+    {
+      "ordinal": 43,
+      "legacy_name": "Graz Exchange University",
+      "name": "University of Graz",
+      "continent": "Europe",
+      "country": "Austria",
+      "city": "Graz",
+      "website": "https://uni-graz.at/"
+    },
+    {
+      "ordinal": 44,
+      "legacy_name": "Lisbon Exchange University",
+      "name": "University of Lisbon",
+      "continent": "Europe",
+      "country": "Portugal",
+      "city": "Lisbon",
+      "website": "https://ulisboa.pt/"
+    },
+    {
+      "ordinal": 45,
+      "legacy_name": "Porto Exchange University",
+      "name": "University of Porto",
+      "continent": "Europe",
+      "country": "Portugal",
+      "city": "Porto",
+      "website": "https://up.pt/"
+    },
+    {
+      "ordinal": 46,
+      "legacy_name": "Warsaw Exchange University",
+      "name": "University of Warsaw",
+      "continent": "Europe",
+      "country": "Poland",
+      "city": "Warsaw",
+      "website": "https://uw.edu.pl/"
+    },
+    {
+      "ordinal": 47,
+      "legacy_name": "Krakow Exchange University",
+      "name": "Jagiellonian University",
+      "continent": "Europe",
+      "country": "Poland",
+      "city": "Krakow",
+      "website": "https://uj.edu.pl/"
+    },
+    {
+      "ordinal": 48,
+      "legacy_name": "Boston Exchange University",
+      "name": "Boston University",
+      "continent": "North America",
+      "country": "United States",
+      "city": "Boston",
+      "website": "https://bu.edu/"
+    },
+    {
+      "ordinal": 49,
+      "legacy_name": "Seattle Exchange University",
+      "name": "University of Washington",
+      "continent": "North America",
+      "country": "United States",
+      "city": "Seattle",
+      "website": "https://washington.edu/"
+    },
+    {
+      "ordinal": 50,
+      "legacy_name": "Toronto Exchange University",
+      "name": "Toronto Metropolitan University",
+      "continent": "North America",
+      "country": "Canada",
+      "city": "Toronto",
+      "website": "https://torontomu.ca/"
+    },
+    {
+      "ordinal": 51,
+      "legacy_name": "Vancouver Exchange University",
+      "name": "The University of British Columbia",
+      "continent": "North America",
+      "country": "Canada",
+      "city": "Vancouver",
+      "website": "https://ubc.ca/"
+    },
+    {
+      "ordinal": 52,
+      "legacy_name": "Mexico City Exchange University",
+      "name": "National Autonomous University of Mexico",
+      "continent": "North America",
+      "country": "Mexico",
+      "city": "Mexico City",
+      "website": "https://unam.mx/"
+    },
+    {
+      "ordinal": 53,
+      "legacy_name": "Monterrey Exchange University",
+      "name": "Tecnologico de Monterrey",
+      "continent": "North America",
+      "country": "Mexico",
+      "city": "Monterrey",
+      "website": "https://tec.mx/"
+    },
+    {
+      "ordinal": 54,
+      "legacy_name": "San Jose Exchange University",
+      "name": "University of Costa Rica",
+      "continent": "North America",
+      "country": "Costa Rica",
+      "city": "San Pedro",
+      "website": "https://ucr.ac.cr/"
+    },
+    {
+      "ordinal": 55,
+      "legacy_name": "Cartago Exchange University",
+      "name": "Costa Rica Institute of Technology",
+      "continent": "North America",
+      "country": "Costa Rica",
+      "city": "Cartago",
+      "website": "https://tec.ac.cr/"
+    },
+    {
+      "ordinal": 56,
+      "legacy_name": "Kingston Exchange University",
+      "name": "University of the West Indies, Mona",
+      "continent": "North America",
+      "country": "Jamaica",
+      "city": "Kingston",
+      "website": "https://mona.uwi.edu/"
+    },
+    {
+      "ordinal": 57,
+      "legacy_name": "Montego Bay Exchange University",
+      "name": "Northern Caribbean University",
+      "continent": "North America",
+      "country": "Jamaica",
+      "city": "Mandeville",
+      "website": "https://ncu.edu.jm/"
+    },
+    {
+      "ordinal": 58,
+      "legacy_name": "Panama City Exchange University",
+      "name": "University of Panama",
+      "continent": "North America",
+      "country": "Panama",
+      "city": "Panama City",
+      "website": "https://up.ac.pa/"
+    },
+    {
+      "ordinal": 59,
+      "legacy_name": "David Exchange University",
+      "name": "Autonomous University of Chiriqui",
+      "continent": "North America",
+      "country": "Panama",
+      "city": "David",
+      "website": "https://unachi.ac.pa/"
+    },
+    {
+      "ordinal": 60,
+      "legacy_name": "Sao Paulo Exchange University",
+      "name": "University of Sao Paulo",
+      "continent": "South America",
+      "country": "Brazil",
+      "city": "Sao Paulo",
+      "website": "https://usp.br/"
+    },
+    {
+      "ordinal": 61,
+      "legacy_name": "Rio de Janeiro Exchange University",
+      "name": "Federal University of Rio de Janeiro",
+      "continent": "South America",
+      "country": "Brazil",
+      "city": "Rio de Janeiro",
+      "website": "https://ufrj.br/"
+    },
+    {
+      "ordinal": 62,
+      "legacy_name": "Buenos Aires Exchange University",
+      "name": "University of Buenos Aires",
+      "continent": "South America",
+      "country": "Argentina",
+      "city": "Buenos Aires",
+      "website": "https://uba.ar/"
+    },
+    {
+      "ordinal": 63,
+      "legacy_name": "Cordoba Exchange University",
+      "name": "National University of Cordoba",
+      "continent": "South America",
+      "country": "Argentina",
+      "city": "Cordoba",
+      "website": "https://unc.edu.ar/"
+    },
+    {
+      "ordinal": 64,
+      "legacy_name": "Santiago Exchange University",
+      "name": "University of Chile",
+      "continent": "South America",
+      "country": "Chile",
+      "city": "Santiago",
+      "website": "https://uchile.cl/"
+    },
+    {
+      "ordinal": 65,
+      "legacy_name": "Valparaiso Exchange University",
+      "name": "Pontifical Catholic University of Valparaiso",
+      "continent": "South America",
+      "country": "Chile",
+      "city": "Valparaiso",
+      "website": "https://pucv.cl/"
+    },
+    {
+      "ordinal": 66,
+      "legacy_name": "Bogota Exchange University",
+      "name": "National University of Colombia",
+      "continent": "South America",
+      "country": "Colombia",
+      "city": "Bogota",
+      "website": "https://unal.edu.co/"
+    },
+    {
+      "ordinal": 67,
+      "legacy_name": "Medellin Exchange University",
+      "name": "University of Antioquia",
+      "continent": "South America",
+      "country": "Colombia",
+      "city": "Medellin",
+      "website": "https://udea.edu.co/"
+    },
+    {
+      "ordinal": 68,
+      "legacy_name": "Lima Exchange University",
+      "name": "National University of San Marcos",
+      "continent": "South America",
+      "country": "Peru",
+      "city": "Lima",
+      "website": "https://unmsm.edu.pe/"
+    },
+    {
+      "ordinal": 69,
+      "legacy_name": "Arequipa Exchange University",
+      "name": "National University of San Agustin",
+      "continent": "South America",
+      "country": "Peru",
+      "city": "Arequipa",
+      "website": "https://unsa.edu.pe/"
+    },
+    {
+      "ordinal": 70,
+      "legacy_name": "Quito Exchange University",
+      "name": "Central University of Ecuador",
+      "continent": "South America",
+      "country": "Ecuador",
+      "city": "Quito",
+      "website": "https://uce.edu.ec/"
+    },
+    {
+      "ordinal": 71,
+      "legacy_name": "Guayaquil Exchange University",
+      "name": "University of Guayaquil",
+      "continent": "South America",
+      "country": "Ecuador",
+      "city": "Guayaquil",
+      "website": "https://ug.edu.ec/"
+    },
+    {
+      "ordinal": 72,
+      "legacy_name": "Cape Town Exchange University",
+      "name": "University of Cape Town",
+      "continent": "Africa",
+      "country": "South Africa",
+      "city": "Cape Town",
+      "website": "https://uct.ac.za/"
+    },
+    {
+      "ordinal": 73,
+      "legacy_name": "Johannesburg Exchange University",
+      "name": "University of the Witwatersrand",
+      "continent": "Africa",
+      "country": "South Africa",
+      "city": "Johannesburg",
+      "website": "https://wits.ac.za/"
+    },
+    {
+      "ordinal": 74,
+      "legacy_name": "Cairo Exchange University",
+      "name": "Cairo University",
+      "continent": "Africa",
+      "country": "Egypt",
+      "city": "Giza",
+      "website": "https://cu.edu.eg/"
+    },
+    {
+      "ordinal": 75,
+      "legacy_name": "Alexandria Exchange University",
+      "name": "Alexandria University",
+      "continent": "Africa",
+      "country": "Egypt",
+      "city": "Alexandria",
+      "website": "https://alexu.edu.eg/"
+    },
+    {
+      "ordinal": 76,
+      "legacy_name": "Rabat Exchange University",
+      "name": "Mohammed V University",
+      "continent": "Africa",
+      "country": "Morocco",
+      "city": "Rabat",
+      "website": "https://um5.ac.ma/"
+    },
+    {
+      "ordinal": 77,
+      "legacy_name": "Casablanca Exchange University",
+      "name": "Hassan II University of Casablanca",
+      "continent": "Africa",
+      "country": "Morocco",
+      "city": "Casablanca",
+      "website": "https://univh2c.ma/"
+    },
+    {
+      "ordinal": 78,
+      "legacy_name": "Nairobi Exchange University",
+      "name": "University of Nairobi",
+      "continent": "Africa",
+      "country": "Kenya",
+      "city": "Nairobi",
+      "website": "https://uonbi.ac.ke/"
+    },
+    {
+      "ordinal": 79,
+      "legacy_name": "Mombasa Exchange University",
+      "name": "Technical University of Mombasa",
+      "continent": "Africa",
+      "country": "Kenya",
+      "city": "Mombasa",
+      "website": "https://tum.ac.ke/"
+    },
+    {
+      "ordinal": 80,
+      "legacy_name": "Accra Exchange University",
+      "name": "University of Ghana",
+      "continent": "Africa",
+      "country": "Ghana",
+      "city": "Legon",
+      "website": "https://ug.edu.gh/"
+    },
+    {
+      "ordinal": 81,
+      "legacy_name": "Kumasi Exchange University",
+      "name": "Kwame Nkrumah University of Science and Technology",
+      "continent": "Africa",
+      "country": "Ghana",
+      "city": "Kumasi",
+      "website": "https://knust.edu.gh/"
+    },
+    {
+      "ordinal": 82,
+      "legacy_name": "Lagos Exchange University",
+      "name": "University of Lagos",
+      "continent": "Africa",
+      "country": "Nigeria",
+      "city": "Lagos",
+      "website": "https://unilag.edu.ng/"
+    },
+    {
+      "ordinal": 83,
+      "legacy_name": "Abuja Exchange University",
+      "name": "University of Abuja",
+      "continent": "Africa",
+      "country": "Nigeria",
+      "city": "Abuja",
+      "website": "https://uniabuja.edu.ng/"
+    },
+    {
+      "ordinal": 84,
+      "legacy_name": "Tunis Exchange University",
+      "name": "University of Tunis",
+      "continent": "Africa",
+      "country": "Tunisia",
+      "city": "Tunis",
+      "website": "https://utunis.rnu.tn/"
+    },
+    {
+      "ordinal": 85,
+      "legacy_name": "Sfax Exchange University",
+      "name": "University of Sfax",
+      "continent": "Africa",
+      "country": "Tunisia",
+      "city": "Sfax",
+      "website": "https://uss.rnu.tn/"
+    },
+    {
+      "ordinal": 86,
+      "legacy_name": "Dar es Salaam Exchange University",
+      "name": "University of Dar es Salaam",
+      "continent": "Africa",
+      "country": "Tanzania",
+      "city": "Dar es Salaam",
+      "website": "https://udsm.ac.tz/"
+    },
+    {
+      "ordinal": 87,
+      "legacy_name": "Arusha Exchange University",
+      "name": "Nelson Mandela African Institution of Science and Technology",
+      "continent": "Africa",
+      "country": "Tanzania",
+      "city": "Arusha",
+      "website": "https://nm-aist.ac.tz/"
+    },
+    {
+      "ordinal": 88,
+      "legacy_name": "Sydney Exchange University",
+      "name": "The University of Sydney",
+      "continent": "Oceania",
+      "country": "Australia",
+      "city": "Sydney",
+      "website": "https://sydney.edu.au/"
+    },
+    {
+      "ordinal": 89,
+      "legacy_name": "Melbourne Exchange University",
+      "name": "The University of Melbourne",
+      "continent": "Oceania",
+      "country": "Australia",
+      "city": "Melbourne",
+      "website": "https://unimelb.edu.au/"
+    },
+    {
+      "ordinal": 90,
+      "legacy_name": "Auckland Exchange University",
+      "name": "University of Auckland",
+      "continent": "Oceania",
+      "country": "New Zealand",
+      "city": "Auckland",
+      "website": "https://auckland.ac.nz/"
+    },
+    {
+      "ordinal": 91,
+      "legacy_name": "Wellington Exchange University",
+      "name": "Victoria University of Wellington",
+      "continent": "Oceania",
+      "country": "New Zealand",
+      "city": "Wellington",
+      "website": "https://wgtn.ac.nz/"
+    },
+    {
+      "ordinal": 92,
+      "legacy_name": "Suva Exchange University",
+      "name": "The University of the South Pacific",
+      "continent": "Oceania",
+      "country": "Fiji",
+      "city": "Suva",
+      "website": "https://usp.ac.fj/"
+    },
+    {
+      "ordinal": 93,
+      "legacy_name": "Lautoka Exchange University",
+      "name": "Fiji National University",
+      "continent": "Oceania",
+      "country": "Fiji",
+      "city": "Nasinu",
+      "website": "https://fnu.ac.fj/"
+    },
+    {
+      "ordinal": 94,
+      "legacy_name": "Port Moresby Exchange University",
+      "name": "University of Papua New Guinea",
+      "continent": "Oceania",
+      "country": "Papua New Guinea",
+      "city": "Port Moresby",
+      "website": "https://upng.ac.pg/"
+    },
+    {
+      "ordinal": 95,
+      "legacy_name": "Lae Exchange University",
+      "name": "Papua New Guinea University of Technology",
+      "continent": "Oceania",
+      "country": "Papua New Guinea",
+      "city": "Lae",
+      "website": "https://unitech.ac.pg/"
+    },
+    {
+      "ordinal": 96,
+      "legacy_name": "Apia Exchange University",
+      "name": "National University of Samoa",
+      "continent": "Oceania",
+      "country": "Samoa",
+      "city": "Apia",
+      "website": "https://nus.edu.ws/"
+    },
+    {
+      "ordinal": 97,
+      "legacy_name": "Salelologa Exchange University",
+      "name": "Oceania University of Medicine",
+      "continent": "Oceania",
+      "country": "Samoa",
+      "city": "Apia",
+      "website": "https://oum.edu.ws/"
+    },
+    {
+      "ordinal": 98,
+      "legacy_name": "Nuku'alofa Exchange University",
+      "name": "Tonga National University",
+      "continent": "Oceania",
+      "country": "Tonga",
+      "city": "Nuku'alofa",
+      "website": "https://tnu.edu.to/"
+    },
+    {
+      "ordinal": 99,
+      "legacy_name": "Neiafu Exchange University",
+      "name": "Christ's University in Pacific",
+      "continent": "Oceania",
+      "country": "Tonga",
+      "city": "Nuku'alofa",
+      "website": "https://cup.edu.to/"
+    }
+  ]
+}

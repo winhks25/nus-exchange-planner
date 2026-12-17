@@ -53,6 +53,10 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=18765)
+    parser.add_argument(
+        "--mock-data", action="store_true",
+        help="add 10 synthetic faculties, 50 degrees, and 100 universities",
+    )
     args = parser.parse_args()
 
     cluster = PostgresCluster()
@@ -62,6 +66,9 @@ def main() -> None:
         database = cluster.create_database()
         seed_preview(database, build_preview())
         seed_directory_metadata(database)
+        if args.mock_data:
+            seed_sql = BACKEND_ROOT.parent / "supabase" / "mock_seed.sql"
+            database.execute(seed_sql.read_text())
 
         # The API inherits only runtime credentials; the owner URL never leaves this process.
         # Exclude importer credentials from the spawned subprocess environment.
