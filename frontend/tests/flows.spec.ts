@@ -171,7 +171,7 @@ test("clearing selection, invalid link, and zero match", async ({ page }) => {
   await partner.click();
   await page.getByRole("option", { name: /Yonsei University/ }).click();
   await expect(page.getByText(/No qualifying mappings/)).toBeVisible();
-  await expect(page.getByRole("link", { name: "Back to Recommend" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "back to recommend" })).toBeVisible();
 });
 
 test("no match and service error have clear states", async ({ page }) => {
