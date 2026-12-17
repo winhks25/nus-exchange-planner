@@ -322,6 +322,29 @@ input:focus,select:focus {
   margin: 30px 0 14px;
   line-height: 1.5;
 }
+.mapping-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  margin-bottom: 16px;
+}
+.mapping-legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.mapping-legend-dot {
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+  border-radius: 50%;
+}
+.mapping-legend-dot-nus {
+  background: var(--peach);
+}
+.mapping-legend-dot-partner {
+  background: var(--primary-foreground);
+}
 .mapping-list {
   display: grid;
   gap: 10px;

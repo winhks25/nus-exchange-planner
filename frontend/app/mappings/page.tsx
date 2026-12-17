@@ -231,7 +231,19 @@ function MappingsContent() {
                 </p>
               </div>
               {activeResult.mappings.length ? (
-                <MappingRows mappings={activeResult.mappings} />
+                <>
+                  <div className="mapping-legend" aria-label="Module colors">
+                    <span>
+                      <span className="mapping-legend-dot mapping-legend-dot-nus" aria-hidden="true" />
+                      NUS Module
+                    </span>
+                    <span>
+                      <span className="mapping-legend-dot mapping-legend-dot-partner" aria-hidden="true" />
+                      {university?.name} Module
+                    </span>
+                  </div>
+                  <MappingRows mappings={activeResult.mappings} />
+                </>
               ) : (
                 <MappingsEmptyState />
               )}
