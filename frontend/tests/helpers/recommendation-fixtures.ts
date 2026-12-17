@@ -66,7 +66,7 @@ export async function selectDegree(
   await expect(cards).toHaveCount(expectedResultCount);
   if (expectedResultCount === 0) {
     await expect(page.getByText("Finding partner universities…")).toHaveCount(0);
-    await expect(page.getByRole("region", { name: "Ranked partner universities" })).toHaveCount(1);
+    await expect(page.getByRole("status")).toContainText("Sorry, there is no university you can map your degree modules to.");
   }
 }
 

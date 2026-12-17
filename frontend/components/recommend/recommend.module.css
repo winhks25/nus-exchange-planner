@@ -1,3 +1,15 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100dvh - 134px);
+}
+
+@media (max-width: 800px) {
+  .page {
+    min-height: calc(100dvh - 110px);
+  }
+}
+
 /* Keep the approved arrangement within the compact hero height. */
 .hero {
   container-type: inline-size;
@@ -529,4 +541,21 @@
   .cardAction {
     min-height: 44px;
   }
+}
+
+.degreeEmpty {
+  display: grid;
+  flex: 1;
+  align-content: center;
+  justify-items: center;
+  gap: 16px;
+  padding: 32px 16px;
+  text-align: center;
+}
+
+.degreeEmpty p {
+  max-width: 480px;
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.6;
 }

@@ -155,4 +155,16 @@ test("a degree with only zero-mapping universities shows no recommendation cards
   await expect(page.getByRole("article")).toHaveCount(0);
   await expect(page.getByText(zeroCount.university)).toHaveCount(0);
   await expect(page.getByText("No universities match the selected geography.")).toHaveCount(0);
+  await expect(page.getByRole("status")).toHaveText(
+    "Sorry, there is no university you can map your degree modules to.",
+  );
+  await expect(page.getByTestId("404-animation").locator("svg")).toBeVisible();
+});
+
+test("an empty recommendation response shows the shared animation with reduced motion", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await openRecommendWithFixtures(page, { recommendations: [] });
+
+  await expect(page.getByTestId("404-animation").locator("svg")).toBeVisible();
+  await expect(page.getByRole("article")).toHaveCount(0);
 });

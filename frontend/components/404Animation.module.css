@@ -1,0 +1,5 @@
+.animation {
+  width: min(100%, 60px);
+  aspect-ratio: 3 / 4;
+  margin-inline: auto;
+}

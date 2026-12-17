@@ -6,6 +6,7 @@ import RecommendHero from "@/components/recommend/RecommendHero";
 import FacultyCombobox from "@/components/FacultyCombobox";
 import GeographicFilters from "@/components/GeographicFilters";
 import LoadingState from "@/components/loading/LoadingState";
+import NotFoundAnimation from "@/components/404Animation";
 import UniversityCards from "@/components/UniversityCards";
 import { UNAVAILABLE_MESSAGE } from "@/lib/api";
 import { useCatalog, useRecommendations } from "@/lib/queries";
@@ -105,7 +106,7 @@ export default function RecommendPage() {
   }
 
   return (
-    <main>
+    <main className={styles.page}>
       <RecommendHero />
 
       {/* Catalog loading replaces page content but keeps the hero visible. */}
@@ -154,8 +155,13 @@ export default function RecommendPage() {
       {catalog && !selection.degree && touched && (
         <p className="mt-2 text-center">Choose a degree to see results.</p>
       )}
-      {selection.degree && results && (
-        geoFilteredEmpty ? (
+      {selection.degree && results && !recommendationsQuery.isError && (
+        results.length === 0 ? (
+          <div className={styles.degreeEmpty} role="status">
+            <NotFoundAnimation />
+            <p>Sorry, there is no university you can map your degree modules to.</p>
+          </div>
+        ) : geoFilteredEmpty ? (
           // Distinguish geography-matched-nothing from a degree with no results.
           <div className={styles.geoEmpty}>
             <p role="status">No universities match the selected geography.</p>
