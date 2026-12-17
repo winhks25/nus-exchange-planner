@@ -125,6 +125,7 @@
    everything below it shares the padded body. No fixed card height: long
    names wrap instead of truncating. */
 .card {
+  position: relative;
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -214,9 +215,7 @@
   line-height: 1.5;
 }
 
-/* Bottom row: official website (or explicit unavailable text) on the left,
-   the mappings action on the right. The action pins to the card bottom so
-   cards in a row align even when names or tags wrap. */
+/* Pin the official website to the bottom of the card. */
 .footer {
   display: flex;
   align-items: center;
@@ -227,6 +226,8 @@
 }
 
 .website {
+  position: relative;
+  z-index: 1;
   min-width: 0;
   color: var(--primary);
   font-size: .875rem;
@@ -245,22 +246,22 @@
   color: var(--muted-foreground);
 }
 
-.action {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 36px;
-  padding: .375rem .75rem;
-  color: var(--primary);
-  background: var(--card);
-  border: 1px solid var(--primary);
-  border-radius: .25rem;
-  font-size: .875rem;
-  line-height: 1.5;
+.cardLink {
+  color: inherit;
   text-decoration: none;
-  transition: background-color .15s ease;
 }
 
-.action:hover {
-  background: var(--muted);
+.cardLink::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+}
+
+.cardLink:focus-visible {
+  outline: none;
+}
+
+.card:has(.cardLink:focus-visible) {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
 }

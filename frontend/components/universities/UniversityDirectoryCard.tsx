@@ -61,7 +61,11 @@ export default function UniversityDirectoryCard({ university }: Props) {
         {photoSrc !== null && university.image_attribution !== null && (
           <p className={styles.credit}>{university.image_attribution}</p>
         )}
-        <h2 className={styles.name}>{university.name}</h2>
+        <h2 className={styles.name}>
+          <Link className={styles.cardLink} href={href}>
+            {university.name}
+          </Link>
+        </h2>
         <div className={styles.location}>
           {/* A missing city is unknown and stays unrendered, never guessed. */}
           {university.city !== null && <span className={styles.tag}>{university.city}</span>}
@@ -75,9 +79,6 @@ export default function UniversityDirectoryCard({ university }: Props) {
           ) : (
             <span className={styles.unavailable}>Website unavailable</span>
           )}
-          <Link className={styles.action} href={href}>
-            {"View Mappings -->"}
-          </Link>
         </footer>
       </div>
     </article>
