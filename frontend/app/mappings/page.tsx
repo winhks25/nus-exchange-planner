@@ -163,18 +163,12 @@ function MappingsContent() {
   }
 
   // The currently displayed pair is the catalog-validated selection.
-  const ready = degree !== null && university !== null;
-  const pairMatches = ready && degree.name === effectiveDegreeName &&
+  const ready = university !== null;
+  const pairMatches = ready && (degree?.name ?? null) === effectiveDegreeName &&
     university.name === effectiveUniversityName;
   const activeResult = pairMatches ? mappingsQuery.data : undefined;
   const activeError = pairMatches && mappingsQuery.isError;
 
-  // Documented prompt when a partner university is chosen without a degree (FR-20).
-  const noDegreePrompt =
-    !note && university && !degree
-      ? "Please select a degree programme to view course mappings for this partner university."
-      : "";
-  const displayNote = note || noDegreePrompt;
 
   return (
     <main className={styles.page}>
@@ -212,14 +206,14 @@ function MappingsContent() {
               onSelect={value => update(degree, faculty, value)}
             />
           </div>
-          {displayNote && <p role="status" className="note">{displayNote}</p>}
+          {note && <p role="status" className="note">{note}</p>}
           {/* Result loading keeps the hero and selectors available. */}
           {ready && !activeResult && !activeError && (
             <LoadingState variant="results" label="Loading mappings…" />
           )}
           {activeError && <p role="alert">{UNAVAILABLE_MESSAGE}</p>}
           {activeResult && (activeResult.mappings.length === 0 ? (
-            <MappingsEmptyState />
+            <MappingsEmptyState hasDegree={degree !== null} />
           ) : (
             <section>
               <div className="result-summary" role="group" aria-label="Mapping counts">

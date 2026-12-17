@@ -118,7 +118,7 @@ def create_app(
             503: {"model": ErrorResponse, "description": "Catalog unavailable"},
         },
     )
-    def mappings(degree: str, uni: str):
+    def mappings(uni: str, degree: str = ""):
         return repository_call(lambda: app.state.repository.mappings(degree, uni))
 
     return app

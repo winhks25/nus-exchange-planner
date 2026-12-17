@@ -200,3 +200,33 @@ def test_postgres_runtime_is_independent_of_metadata_tables(database: DatabaseTa
             ).status_code
             == 404
         )
+
+
+def test_partner_only_mappings_include_multiple_degrees(database: DatabaseTarget):
+    database.execute(APP_FIXTURE)
+    database.execute("""
+        insert into public.nus_modules (code) values ('MA2001');
+        insert into public.degrees (name, faculty, full_title, source_order)
+        values ('Mathematics', 'Science', 'Bachelor of Mathematics', 1);
+        insert into public.degree_modules (degree_id, module_code)
+        select id, 'MA2001' from public.degrees where name = 'Mathematics';
+        insert into public.module_mappings (nus_module_code, pu_module_id)
+        select 'MA2001', id from public.pu_modules where code = 'P1';
+    """)
+    with TestClient(create_app(settings=Settings(database_url=database.url))) as client:
+        for degree_params in ({}, {"degree": ""}):
+            response = client.get(
+                "/api/v1/mappings", params={"uni": "One University", **degree_params}
+            )
+            assert response.status_code == 200
+            result = response.json()
+            assert [row["nus_course"]["code"] for row in result["mappings"]] == [
+                "CS2102", "MA2001"
+            ]
+            assert result["partner_module_count"] == 1
+            assert result["distinct_nus_module_count"] == 2
+        filtered = client.get(
+            "/api/v1/mappings", params={"uni": "One University", "degree": "Test"}
+        ).json()
+        assert len(filtered["mappings"]) == 1
+        assert client.get("/api/v1/mappings", params={"uni": "Missing"}).status_code == 404

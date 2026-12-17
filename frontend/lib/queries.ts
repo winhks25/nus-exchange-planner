@@ -26,9 +26,9 @@ export function useMappings(degree: string | null, university: string | null) {
   return useQuery({
     queryKey: ["mappings", degree, university],
     queryFn: ({ signal }) => {
-      if (!degree || !university) throw new Error("Degree and university are required");
+      if (!university) throw new Error("University is required");
       return getMappings(degree, university, signal);
     },
-    enabled: Boolean(degree && university),
+    enabled: Boolean(university),
   });
 }

@@ -33,8 +33,8 @@ export const getCatalog = (signal?: AbortSignal) => get<Catalog>("/catalog", sig
 export const getRecommendations = (degree: string, signal?: AbortSignal) =>
   get<Recommendations>(`/recommendations?degree=${encodeURIComponent(degree)}`, signal);
 
-export const getMappings = (degree: string, university: string, signal?: AbortSignal) =>
+export const getMappings = (degree: string | null, university: string, signal?: AbortSignal) =>
   get<MappingResult>(
-    `/mappings?degree=${encodeURIComponent(degree)}&uni=${encodeURIComponent(university)}`,
+    `/mappings?degree=${encodeURIComponent(degree ?? "")}&uni=${encodeURIComponent(university)}`,
     signal
   );

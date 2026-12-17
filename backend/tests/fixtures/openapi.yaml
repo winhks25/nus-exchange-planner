@@ -72,7 +72,7 @@ paths:
       parameters:
         - in: query
           name: degree
-          required: true
+          required: false
           schema: { type: string }
         - in: query
           name: uni

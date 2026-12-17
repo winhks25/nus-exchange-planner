@@ -16,12 +16,13 @@ def count_distinct_nus_modules(rows: Iterable[Mapping]) -> int:
 def pair_mappings(catalog: Catalog, degree_name: str, university_name: str) -> tuple[Mapping, ...]:
     degree = catalog.degree(degree_name)
     university = catalog.university(university_name)
-    if degree is None or university is None:
+    if (degree_name and degree is None) or university is None:
         raise KeyError("Unknown degree or university")
+    codes = degree.codes if degree else {code for item in catalog.degrees for code in item.codes}
     return tuple(
         row
         for row in university.mappings
-        if normalized_course_code(row.nus_course.code) in degree.codes
+        if normalized_course_code(row.nus_course.code) in codes
     )
 
 

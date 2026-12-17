@@ -63,7 +63,9 @@ def test_generated_openapi_matches_contract():
         }
         for parameter in specified.get("parameters", []):
             assert any(
-                p["name"] == parameter["name"] and p["in"] == "query" and p["required"]
+                p["name"] == parameter["name"]
+                and p["in"] == "query"
+                and p["required"] == parameter.get("required", False)
                 for p in actual["parameters"]
             )
         for status, response in specified["responses"].items():

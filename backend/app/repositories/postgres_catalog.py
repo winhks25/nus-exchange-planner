@@ -245,7 +245,13 @@ from readiness
 
 MAPPINGS_COMBINED_SQL = f"""
 with readiness as ({CORE_READINESS_SQL}),
-selection(degree_id, university_id) as ({DEGREE_UNIVERSITY_IDS_SQL})
+selection(degree_id, university_id) as (
+  select d.id, u.id
+  from (select nullif(%s, '') as name) requested
+  cross join public.partner_universities u
+  left join public.degrees d on d.name = requested.name
+  where u.name = %s and (requested.name is null or d.id is not null)
+)
 select has_degrees, has_universities, has_null_full_title,
        exists (select 1 from selection),
        case when has_degrees and has_universities and not has_null_full_title
@@ -256,7 +262,11 @@ select has_degrees, has_universities, has_null_full_title,
               )), '[]'::jsonb)
               from (
                 {MAPPINGS_SQL.replace("%s", "(select university_id from selection)", 1)
-                             .replace("%s", "(select degree_id from selection)", 1)}
+                             .replace(
+                                 "dm.degree_id = %s",
+                                 "((select degree_id from selection) is null "
+                                 "or dm.degree_id = (select degree_id from selection))", 1
+                             )}
               ) mapped(nus_code, nus_title, partner_code, partner_title, partner_units, nus_units)
             ) else '[]'::jsonb end
 from readiness
@@ -379,7 +389,7 @@ class PostgresCatalogRepository:
         )
 
     def mappings(self, degree: str, university: str) -> MappingResponse:
-        """Return every qualifying source row for one degree/university pair."""
+        """Return qualifying source rows, optionally filtered by degree."""
 
         try:
             with self._database.read_transaction("mappings") as conn:
