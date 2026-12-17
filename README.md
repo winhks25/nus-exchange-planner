@@ -4,34 +4,34 @@ Discover exchange destinations and explore NUS course mappings in one place. NUS
 
 [**Explore the live app →**](https://nus-exchange-planner.vercel.app/) · [Local setup](#getting-started) · [Documentation](#documentation)
 
+## Disclaimer
+
+This project is my personal pet project where I reimagine the tedious exchange preparation process at NUS. This is not official website nor endorsed by any NUS entity. All data in this application are mock data and have no connection to the actual data of NUS SEP.
+
 ## Preview
 
 ![NUS Exchange Planner recommendation page in dark mode, with faculty, degree programme, and location filters](docs/images/exchange-planner-ui.png)
 
-*The recommendation page, featuring faculty and degree programme selection with geographic filters.*
+_The recommendation page, featuring faculty and degree programme selection with geographic filters._
 
 ## Features
 
-| View | What you can do |
-| --- | --- |
-| **Recommend** | Rank universities by the number of distinct mapped NUS modules for a selected degree. Narrow results by faculty, continent, country, and city. |
-| **Universities** | Browse the university directory with images, location details, official websites, and links to course mappings. |
-| **Mappings** | Explore NUS-to-partner course mappings, retain selection state, and share selections through direct links. |
-
-The application provides read-only access to catalog data. Some catalog records are synthetic demonstration data; listed universities and mappings do not, by themselves, establish approved NUS partnerships or credit-transfer approval. See the [catalog guide](docs/catalog-development.md) for details.
+| View             | What you can do                                                                                                                                |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Recommend**    | Rank universities by the number of distinct mapped NUS modules for a selected degree. Narrow results by faculty, continent, country, and city. |
+| **Universities** | Browse the university directory with images, location details, official websites, and links to course mappings.                                |
+| **Mappings**     | Explore NUS-to-partner course mappings, retain selection state, and share selections through direct links.                                     |
 
 ## Technology
 
-| Layer | Tools |
-| --- | --- |
-| Frontend | Next.js 16 App Router, React 19, TypeScript, Tailwind CSS 4 |
-| Interface | Base UI, Lucide icons, Lottie animations |
-| API | FastAPI, Pydantic v2, psycopg 3 with a bounded connection pool |
-| Database | Supabase PostgreSQL, accessed through a read-only catalog role |
-| Quality checks | Playwright, pytest, Ruff, ESLint, TypeScript |
-| Deployment | Vercel frontend and FastAPI projects, with a same-origin API proxy |
-
-The browser sends production API requests to `/api/v1`. Next.js proxies these requests to the FastAPI service, which queries Supabase using server-only credentials. Checked-in JSON is retained for import tooling and historical fixtures; it is not a runtime fallback.
+| Layer          | Tools                                                              |
+| -------------- | ------------------------------------------------------------------ |
+| Frontend       | Next.js 16 App Router, React 19, TypeScript, Tailwind CSS 4        |
+| Interface      | Base UI, Lucide icons, Lottie animations                           |
+| API            | FastAPI, Pydantic v2, psycopg 3 with a bounded connection pool     |
+| Database       | Supabase PostgreSQL, accessed through a read-only catalog role     |
+| Quality checks | Playwright, pytest, Ruff, ESLint, TypeScript                       |
+| Deployment     | Vercel frontend and FastAPI projects, with a same-origin API proxy |
 
 ## Getting started
 
@@ -58,23 +58,23 @@ Set `DATABASE_URL` in `backend/.env` to your read-only Supabase transaction pool
 ./dev
 ```
 
-| Service | Local address |
-| --- | --- |
-| Web app | [localhost:3000](http://localhost:3000) |
-| API documentation | [localhost:8001/docs](http://localhost:8001/docs) |
-| OpenAPI schema | [localhost:8001/openapi.json](http://localhost:8001/openapi.json) |
+| Service           | Local address                                                     |
+| ----------------- | ----------------------------------------------------------------- |
+| Web app           | [localhost:3000](http://localhost:3000)                           |
+| API documentation | [localhost:8001/docs](http://localhost:8001/docs)                 |
+| OpenAPI schema    | [localhost:8001/openapi.json](http://localhost:8001/openapi.json) |
 
 The development script stops the API when the frontend exits.
 
 ### Configuration
 
-| Variable | File | Purpose |
-| --- | --- | --- |
-| `DATABASE_URL` | `backend/.env` | Required server-only database URL with `catalog_reader` permissions. |
-| `CORS_ORIGINS` | `backend/.env` | Comma-separated frontend origins; defaults to `http://localhost:3000` in the example. |
-| `API_PORT` | `backend/.env` | Local API port; the example uses `8001`. |
-| `NEXT_PUBLIC_API_BASE_URL` | `frontend/.env.local` | Local API origin without `/api/v1`; the example uses `http://localhost:8001`. |
-| `FRONTEND_PORT` | `frontend/.env.local` | Local frontend port; the example uses `3000`. |
+| Variable                   | File                  | Purpose                                                                               |
+| -------------------------- | --------------------- | ------------------------------------------------------------------------------------- |
+| `DATABASE_URL`             | `backend/.env`        | Required server-only database URL with `catalog_reader` permissions.                  |
+| `CORS_ORIGINS`             | `backend/.env`        | Comma-separated frontend origins; defaults to `http://localhost:3000` in the example. |
+| `API_PORT`                 | `backend/.env`        | Local API port; the example uses `8001`.                                              |
+| `NEXT_PUBLIC_API_BASE_URL` | `frontend/.env.local` | Local API origin without `/api/v1`; the example uses `http://localhost:8001`.         |
+| `FRONTEND_PORT`            | `frontend/.env.local` | Local frontend port; the example uses `3000`.                                         |
 
 Keep credentials in the ignored environment files. Use a dedicated read-only database login and never put database credentials in frontend variables. The backend requires `DATABASE_URL` at startup and returns HTTP 503 when the database is unavailable. Additional pool and timeout settings are documented in [backend/.env.example](backend/.env.example).
 
@@ -121,11 +121,3 @@ The older `nus-exchange-planner-web` and `nus-exchange-planner-backend` projects
 ├── scripts/      Import, verification, and regression tooling
 └── supabase/     Database schema, seed data, and integration guide
 ```
-
-## Documentation
-
-- [Feature specification](docs/featureSpecs.md)
-- [Catalog development and image maintenance](docs/catalog-development.md)
-- [Supabase integration](supabase/README.md)
-- [Production deployment and verification](docs/deployment-verification.md)
-- [Supabase region migration](docs/supabase-region-migration.md)
