@@ -36,7 +36,18 @@ identity sequences were advanced and row comparisons returned zero mismatches.
   This import did not update production environment variables or redeploy the app.
 - The CSV import does not establish completion of a full project migration.
   `degree_modules` and `degree_faculties` were outside these supplied CSVs and
-  were not imported or verified in this operation.
+  were not imported or verified in this operation. See the degree membership
+  repair below for the subsequent `degree_faculties` fix.
 - University image URLs still reference Sydney storage. Storage migration was
   outside this import; retain the Sydney project.
 - Earlier migration documents are historical notes, not current execution steps.
+
+## Degree membership repair — 2026-12-17
+
+The Singapore database had six degrees with null legacy faculty labels and zero
+`degree_faculties` rows, causing the School of Computing filter to hide every
+programme. Applied `scripts/repair-computing-degree-faculties.sql` to restore the
+six explicit memberships and their legacy labels by programme name. Reapplying
+the script leaves exactly six links. Verified the application's catalog SQL and
+the running local `/api/v1/catalog`: all six degrees return `faculty_ids: [1]`,
+matching School of Computing. No frontend changes were needed.
