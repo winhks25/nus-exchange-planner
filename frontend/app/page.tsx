@@ -124,6 +124,7 @@ export default function RecommendPage() {
               degrees={degreesForFaculty(catalog.degrees, selection.faculty)}
               selected={selection.degree}
               onSelect={changeDegree}
+              resultsLoading={recommendationsQuery.isLoading}
             />
           </div>
           {/* Geographic filters apply to the loaded results immediately. */}
