@@ -2,6 +2,8 @@
 
 Plan your NUS exchange semester without the guesswork. NUS Exchange Planner is a read-only exploration tool that helps NUS students discover partner universities and understand exactly which of their NUS courses map to a chosen exchange degree — so they can compare options and build a coherent study plan before applying.
 
+Production: **https://nus-exchange-planner.vercel.app/** — the sole public app site.
+
 ## Description
 
 The planner answers two questions every exchange student asks: _where can I go?_ and _what does my degree actually require there?_. It pairs a curated catalog of NUS exchange partners with their course mappings, presented through three focused views — a recommendation engine ranked by module coverage, a browsable partner directory, and a detailed, deep-linkable mappings page. The app is read-only by design: it surfaces verified catalog data and never invents missing course titles, units, or locations.
@@ -26,7 +28,7 @@ The planner answers two questions every exchange student asks: _where can I go?_
 
 - Production catalog lives in [Supabase](https://supabase.com/) PostgreSQL, served through a read-only `catalog_reader` role
 - A frozen JSON snapshot in `data/` ships as the offline/manual-rollback source
-- Deployed as two [Vercel](https://vercel.com/) projects (backend API + Next.js web app)
+- One public [Vercel](https://vercel.com/) site (`nus-exchange-planner`), with a backing FastAPI service (`nus-exchange-planner-api`) proxied through `/api/v1`
 
 ## Features
 
@@ -75,25 +77,23 @@ Use a dedicated read-only login with the existing `catalog_reader` permissions a
 
 There is no JSON runtime or fallback. Missing `DATABASE_URL` fails startup; database outages return 503. Checked-in source JSON remains only for import tooling and historical test fixtures. Automated tests seed disposable local PostgreSQL databases and never use the developer's Supabase connection.
 
-## Production CORS
+## Production deployment
 
-In Vercel, the `nus-exchange-planner-api` project's **Production** environment
-uses `CORS_ORIGINS=https://nus-exchange-planner-web.vercel.app`. This is the web
-project's production origin, with no trailing slash. Update this setting when
-the website's production domain changes, then redeploy the API for the new
-value to take effect. Local development keeps `http://localhost:3000` in the
-ignored `backend/.env` file.
+The sole app site is https://nus-exchange-planner.vercel.app/. The Vercel
+`nus-exchange-planner` project uses the Next.js preset and root directory
+`frontend`. Production browser requests use same-origin `/api/v1`; Next.js
+rewrites these to the healthy `nus-exchange-planner-api` FastAPI project.
+`NEXT_PUBLIC_API_BASE_URL` is only a local development override and is ignored
+in production, so stale Vercel values cannot point visitors at a broken backend.
 
-## Web deployment settings
+The API project uses the repository root, FastAPI preset, Singapore (`sin1`),
+and a server-only read-only `DATABASE_URL`. Browser CORS is unnecessary for the
+same-origin proxy. Local development uses `CORS_ORIGINS=http://localhost:3000`.
 
-For `nus-exchange-planner-web` in Vercel, use the **Next.js** framework preset
-and set **Root Directory** to `frontend`. Configure the **Production** environment
-variable `NEXT_PUBLIC_API_BASE_URL` as
-`https://nus-exchange-planner-api.vercel.app`, without a trailing slash or
-`/api/v1`; the frontend API client adds the route prefix itself.
-
-Redeploy the website after changing this variable: Next.js embeds public
-environment variables in the browser bundle at build time.
+The superseded `nus-exchange-planner-web` and `nus-exchange-planner-backend`
+projects are retired redirect endpoints, disconnected from Git. Do not deploy
+the app to them. See [deployment verification](docs/deployment-verification.md)
+for checks and deployment commands.
 
 ## Tests & Checks
 

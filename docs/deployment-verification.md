@@ -1,50 +1,75 @@
 # Production deployment verification
 
-Verified on 2026-12-15 (Asia/Singapore), deploying source commit `02d13c9`.
+Verified 2026-12-17 (Asia/Singapore).
 
-| Project | Production URL | Deployment |
-| --- | --- | --- |
-| API | https://nus-exchange-planner-api.vercel.app | https://nus-exchange-planner-p3wynay8q-win-htut-s-projects.vercel.app |
-| Web | https://nus-exchange-planner-web.vercel.app | https://nus-exchange-planner-3a1ppifji-win-htut-s-projects.vercel.app |
+The sole public app site is **https://nus-exchange-planner.vercel.app/**.
+Project `nus-exchange-planner` uses Next.js with Root Directory `frontend`.
+The repaired deployment is `dpl_DXdZDREJLDSjaMxDW3D8uoqZrunL`.
 
-The API was deployed and verified before the website. Both production aliases
-were assigned successfully. The web build uses Next.js with root directory
-`frontend` and Production `NEXT_PUBLIC_API_BASE_URL` set to
-`https://nus-exchange-planner-api.vercel.app`.
+## Failure and fix
 
-## Checks performed
+The canonical frontend depended on the newer `nus-exchange-planner-backend`
+service, whose catalog endpoint returned 503. The original
+`nus-exchange-planner-api` service returned valid live catalog data.
 
-- The Vercel upload dry run excluded environment files, planning archives,
-  dependencies, and generated local build artifacts using `.vercelignore`.
-- The production API's `GET /api/v1/catalog` returned HTTP 200 with 6 degrees
-  and 5 universities. Its CORS response allowed exactly
-  `https://nus-exchange-planner-web.vercel.app` for that request's origin.
-- Live Computer Science API requests returned 5 recommendations and 7 mappings
-  for the University of Toronto.
-- In the deployed website, selecting Computer Science rendered 5 recommendation
-  cards. Following Toronto's mapping link displayed 7 mappings, 7 partner
-  modules, and 3 distinct NUS modules, including course titles and units.
-- The university directory displayed 5 partners with official website links;
-  all 5 campus photographs loaded successfully.
-- A university directory mapping link preserved the selected degree and partner.
-  Reloading the mapping deep link preserved the selections and results.
-- At a 390px viewport, the mappings page and university directory had no
-  horizontal document overflow.
+Production browser requests now use `/api/v1` on the canonical site, proxied
+by Next.js to the working API. Production ignores the old public API environment
+variable; `NEXT_PUBLIC_API_BASE_URL` remains available for local development.
+Database credentials stay exclusively in the API project's server environment.
 
-These were production smoke checks against the live catalog, not a rerun of
-the entire local regression suite. Database credentials remain in Vercel's
-server-side secret configuration and ignored local environment files.
+The obsolete `nus-exchange-planner-web` and `nus-exchange-planner-backend`
+projects have been disconnected from Git and replaced with static permanent
+redirects to the canonical site. Both preserve paths and query strings. They
+are redirect endpoints, not additional app installations. Vercel's generated
+historical deployment URLs still exist; no deployment history was deleted.
 
-## Repeating a deployment
+The API remains a separate backing service because the app uses FastAPI and
+Next.js runtimes. It is not another app website. Do not remove it while the
+Next.js rewrite depends on it.
 
-Run from the repository root using an authenticated Vercel CLI:
+## Verification
+
+- Vercel production Next.js build succeeded; lint and TypeScript passed (two
+  existing directory image lint warnings).
+- Routing assertions: `node --experimental-strip-types frontend/tests/config/deployment.mjs`.
+- Canonical `/api/v1/catalog`: HTTP 200, 11 faculties, 56 degrees, 105 universities.
+- Recommendations and mappings returned JSON through the canonical origin.
+- Browser degree selectors loaded. The Computer Science (Honours) / Alexandria
+  University deep link rendered 2 mappings and retained its selections.
+- Computer Science without the Honours suffix currently has no mapped modules;
+  the browser correctly shows its empty state. Catalog content was not changed.
+- Both retired aliases returned 308 to the canonical mappings URL with its
+  query string intact.
+
+These are deployment smoke checks; the full database/browser regression suite
+was not rerun for this routing-only change.
+
+## Deploy again
+
+Run from the repository root with an authenticated Vercel CLI:
 
 ```sh
+# Only if backend source changed; verify it before deploying the web app.
 vercel deploy --project nus-exchange-planner-api --prod --yes
-# Verify the API returns catalog data before continuing.
 curl --fail https://nus-exchange-planner-api.vercel.app/api/v1/catalog
-vercel deploy --project nus-exchange-planner-web --prod --yes
+
+vercel deploy --project nus-exchange-planner --prod --yes
+curl --fail https://nus-exchange-planner.vercel.app/api/v1/catalog
 ```
 
-The explicit project names select the correct project without changing the
-local `.vercel` link. Keep environment files excluded from source uploads.
+Keep `nus-exchange-planner-api` on the FastAPI preset, repository root, and
+Singapore region (`sin1`), with its existing read-only `DATABASE_URL`. Keep the
+canonical project on Next.js / `frontend`. The retired projects use no framework,
+no root directory, and this static `vercel.json` (never deploy app source there):
+
+```json
+{
+  "redirects": [{
+    "source": "/:path*",
+    "destination": "https://nus-exchange-planner.vercel.app/:path*",
+    "permanent": true
+  }]
+}
+```
+
+Keep environment files excluded from uploads via `.vercelignore`.
