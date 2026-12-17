@@ -61,8 +61,7 @@ export default function UniversitiesPage() {
   return (
     <main>
       <div className="hero">
-        <h1>Partner universities.</h1>
-        <p>Browse every exchange partner, optionally restricted by faculty and location.</p>
+        <h1>Partner Universities</h1>
       </div>
 
       {catalogQuery.isPending && (
