@@ -135,18 +135,30 @@
   border-radius: .35rem;
 }
 
-/* Reserved 4:3 media slot so the card height is stable before the image
-   arrives; the photograph and the local fallback share the crop. */
+/* A fixed media frame keeps every card aligned regardless of source dimensions. */
 .media {
-  aspect-ratio: 4 / 3;
+  position: relative;
+  height: 220px;
+  flex: 0 0 220px;
+  overflow: hidden;
   background: var(--muted);
 }
 
 .mediaImage {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+/* Keep institutional wordmarks legible instead of cropping them like photos. */
+.logoImage {
+  object-fit: scale-down;
+  padding: 28px;
+  background: #fff;
 }
 
 .body {

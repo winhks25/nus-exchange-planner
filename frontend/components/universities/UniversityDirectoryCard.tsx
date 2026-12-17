@@ -24,8 +24,9 @@ function safeWebsite(url: string | null): string | null {
 export default function UniversityDirectoryCard({ university }: Props) {
   // One-way swap: a failed photograph renders the local fallback and never
   // retries, so a broken URL cannot loop between the two sources.
-  const [photoFailed, setPhotoFailed] = useState(false);
-  const photoSrc = photoFailed ? null : university.image;
+  const [failedPhotoSrc, setFailedPhotoSrc] = useState<string | null>(null);
+  const photoSrc = failedPhotoSrc === university.image ? null : university.image;
+  const isLogo = university.image_attribution?.startsWith("Logo:") ?? false;
   const website = safeWebsite(university.website);
 
   // Preserve remembered Mappings selections while replacing only the university (US5).
@@ -38,11 +39,12 @@ export default function UniversityDirectoryCard({ university }: Props) {
       <div className={styles.media}>
         {photoSrc !== null ? (
           <img
-            className={styles.mediaImage}
+            className={`${styles.mediaImage} ${isLogo ? styles.logoImage : ""}`}
             src={photoSrc}
-            alt={`Campus photograph of ${university.name}`}
+            alt={`${isLogo ? "Logo" : "Image"} of ${university.name}`}
             loading="lazy"
-            onError={() => setPhotoFailed(true)}
+            decoding="async"
+            onError={() => setFailedPhotoSrc(photoSrc)}
           />
         ) : (
           <img
