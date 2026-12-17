@@ -55,7 +55,7 @@ test("degree selection navigates to core-seeded Toronto recommendations", async 
   await expect(toronto).toContainText("6 NUS Modules");
   await expect(toronto).toContainText("10 Partner University Modules");
 
-  await toronto.getByRole("link", { name: /View Mappings/ }).click();
+  await toronto.getByRole("link", { name: /View [Mm]appings/ }).click();
   await expect(page).toHaveURL(/degree=Artificial%20Intelligence&uni=University%20of%20Toronto/);
   await expect(page.locator(".mapping-row")).toHaveCount(10);
   await expect(page.getByRole("group", { name: "Mapping counts" })).toContainText(

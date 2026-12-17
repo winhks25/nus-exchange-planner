@@ -212,21 +212,11 @@ test("cards use source surfaces, radii and tier type sizes", async ({ page }) =>
   expect(badge["border-top-color"]).toBe(BORDER_GRAY);
   expect(badge["border-radius"]).toBe("4px");
 
-  const action = await computed(cards.nth(0).getByRole("link"), [
-    "font-size",
-    "font-weight",
-    "color",
-    "border-top-width",
-    "border-top-color",
-    "border-radius",
-  ]);
-  expect(action["font-size"]).toBe("14px");
-  expect(action["font-weight"]).toBe("400");
-  expect(action.color).toBe(ACCENT);
-  expect(action["border-top-width"]).toBe("1px");
-  expect(action["border-top-color"]).toBe(ACCENT);
-  expect(action["border-radius"]).toBe("4px");
-  await expect(cards.nth(0).getByRole("link", { name: /View Mappings/ })).toBeVisible();
+  const link = cards.nth(0).getByRole("link", { name: /View [Mm]appings/ });
+  await expect(link).toBeVisible();
+  const cardBox = await cards.nth(0).boundingBox();
+  const linkBox = await link.boundingBox();
+  expect(linkBox).toEqual(cardBox);
 });
 
 test("picker and dropdown expose source placeholder, focus and hover states", async ({ page }) => {

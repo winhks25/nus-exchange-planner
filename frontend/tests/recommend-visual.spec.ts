@@ -169,9 +169,9 @@ test.describe("collection variants at 1888x1337", () => {
       if (recommendations.length > 0) {
         const last = await cards.last().boundingBox();
         expect(last).not.toBeNull();
-        await cards.last().getByRole("link", { name: "View Mappings -->" }).scrollIntoViewIfNeeded();
+        await cards.last().getByRole("link", { name: /View [Mm]appings/ }).scrollIntoViewIfNeeded();
         await expect(
-          cards.last().getByRole("link", { name: "View Mappings -->" }),
+          cards.last().getByRole("link", { name: /View [Mm]appings/ }),
         ).toBeVisible();
       }
 
@@ -242,8 +242,8 @@ test.describe("collection variants at 1888x1337", () => {
     if (!featured || !secondary) throw new Error("Expected card boxes");
     expectNear(featured.width, 634);
     expectNear(secondary.width, 505);
-    await expect(cards.nth(0).getByRole("link", { name: "View Mappings -->" })).toBeVisible();
-    await expect(cards.nth(1).getByRole("link", { name: "View Mappings -->" })).toBeVisible();
+    await expect(cards.nth(0).getByRole("link", { name: /View [Mm]appings/ })).toBeVisible();
+    await expect(cards.nth(1).getByRole("link", { name: /View [Mm]appings/ })).toBeVisible();
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
     ).toBe(true);
@@ -342,7 +342,7 @@ test.describe("responsive collection", () => {
     const actionHeight = await page
       .getByRole("article")
       .first()
-      .getByRole("link", { name: "View Mappings -->" })
+      .getByRole("link", { name: /View [Mm]appings/ })
       .evaluate(element => element.getBoundingClientRect().height);
     expect(actionHeight).toBeGreaterThanOrEqual(44);
   });

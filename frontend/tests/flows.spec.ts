@@ -70,7 +70,7 @@ test("Recommend keyboard search, ranking, zero card, and Mappings deep link", as
   for (const card of await zeroCards.all()) {
     await expect(card).toContainText("0 Partner University Modules");
   }
-  await cards.first().getByRole("link", { name: /View Mappings/ }).click();
+  await cards.first().getByRole("link", { name: /View [Mm]appings/ }).click();
   await expect(page).toHaveURL(/mappings\?degree=Computer%20Science&uni=University%20of%20Toronto/);
   await expect(page.getByRole("combobox", { name: "Degree programme" })).toHaveValue("Computer Science");
   await expect(page.getByLabel("Partner university")).toHaveValue("University of Toronto");
@@ -91,7 +91,7 @@ test("Artificial Intelligence counts reconcile from Recommend to Mappings", asyn
   await expect(toronto).toContainText("University of Toronto");
   await expect(toronto).toContainText("6 NUS Modules");
   await expect(toronto).toContainText(`${AI_TORONTO_PARTNER_MODULES} Partner University Modules`);
-  await toronto.getByRole("link", { name: /View Mappings/ }).click();
+  await toronto.getByRole("link", { name: /View [Mm]appings/ }).click();
   await expect(page).toHaveURL(/degree=Artificial%20Intelligence&uni=University%20of%20Toronto/);
   const summary = page.locator(".result-count");
   await expect(summary).toContainText(`${AI_TORONTO_PARTNER_MODULES} mappable partner modules`);
@@ -125,7 +125,7 @@ test("Recommend ranks by NUS modules and sizes cards by rank", async ({ page }) 
   await expect(cards.nth(1)).toContainText("#2");
   await expect(cards.nth(0)).toContainText("11 NUS Modules");
   await expect(cards.nth(0)).toContainText("17 Partner University Modules");
-  await expect(cards.nth(0).getByRole("link", { name: /View Mappings/ })).toHaveAttribute(
+  await expect(cards.nth(0).getByRole("link", { name: /View [Mm]appings/ })).toHaveAttribute(
     "href", "/mappings?degree=Business%20Analytics&uni=Korea%20University"
   );
   const boxes = await Promise.all([0, 1, 2, 3, 4].map(index => cards.nth(index).boundingBox()));
@@ -153,7 +153,7 @@ test("Recommend ranks by NUS modules and sizes cards by rank", async ({ page }) 
   }
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await expect(cards.nth(0)).toContainText("Korea University");
-  await expect(cards.nth(0).getByRole("link", { name: /View Mappings/ })).toBeVisible();
+  await expect(cards.nth(0).getByRole("link", { name: /View [Mm]appings/ })).toBeVisible();
 });
 
 test("clearing selection, invalid link, and zero match", async ({ page }) => {
@@ -202,7 +202,7 @@ test("keyboard boundaries, Escape, and zero-count navigation", async ({ page }) 
   const zero = page.getByRole("article").filter({ hasText: "Yonsei University" });
   await expect(zero).toContainText("0 NUS Modules");
   await expect(zero).toContainText("0 Partner University Modules");
-  await zero.getByRole("link", { name: /View Mappings/ }).click();
+  await zero.getByRole("link", { name: /View [Mm]appings/ }).click();
   await expect(page.getByText(/No qualifying mappings/)).toBeVisible();
 });
 
@@ -408,7 +408,7 @@ test("query cache reuses catalog and results across page navigation", async ({ p
   await picker.fill("Computer Science");
   await picker.press("Enter");
   await expect(page.getByRole("article")).toHaveCount(5);
-  await page.getByRole("article").first().getByRole("link", { name: /View Mappings/ }).click();
+  await page.getByRole("article").first().getByRole("link", { name: /View [Mm]appings/ }).click();
   await expect(page.locator(".mapping-row")).toHaveCount(CS_TORONTO_MAPPINGS);
 
   // Once warmed, navigation must work without another API request.

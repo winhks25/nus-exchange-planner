@@ -6,8 +6,8 @@ import {
 } from "./fixtures/recommendations";
 import { openRecommendWithFixtures } from "./helpers/recommendation-fixtures";
 
-// Exact action copy from the card contract.
-const ACTION_TEXT = "View Mappings -->";
+// Each card exposes a single accessible navigation link.
+const ACTION_TEXT = /View [Mm]appings/;
 
 const zeroCount: Recommendation = {
   university: "Zero Count University",
@@ -55,7 +55,8 @@ test("each tier shows real details, two counts and one encoded action", async ({
 
   const action = first.getByRole("link", { name: ACTION_TEXT, exact: true });
   await expect(action).toHaveCount(1);
-  await expect(action).toHaveText(ACTION_TEXT);
+  await expect(action).toHaveAccessibleName("View mappings for University of Aurora Bay");
+  await expect(first).not.toContainText("View Mappings");
   await expect(action).toHaveAttribute(
     "href",
     "/mappings?degree=Computer%20Science&uni=University%20of%20Aurora%20Bay",
@@ -99,7 +100,8 @@ test("long names and countries stay complete above the action", async ({ page })
   const actionBox = await first.getByRole("link", { name: ACTION_TEXT, exact: true }).boundingBox();
   expect(countBox).not.toBeNull();
   expect(actionBox).not.toBeNull();
-  expect(actionBox!.y).toBeGreaterThanOrEqual(countBox!.y + countBox!.height - 1);
+  expect(actionBox!.y).toBeLessThanOrEqual(countBox!.y);
+  expect(actionBox!.y + actionBox!.height).toBeGreaterThanOrEqual(countBox!.y + countBox!.height - 1);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
     true,
   );
@@ -127,4 +129,22 @@ test("the isolated preview reuses real cards with repeated fixture copy", async 
     "data-harness-link",
     "/mappings?degree=Computer%20Science&uni=University%20Name",
   );
+});
+
+test("card padding opens mappings", async ({ page }) => {
+  await openRecommendWithFixtures(page, {
+    recommendations: recommendationResultVariants.six,
+  });
+  await page.getByRole("article").first().click({ position: { x: 4, y: 4 } });
+  await expect(page).toHaveURL(/\/mappings\?degree=Computer%20Science&uni=University%20of%20Aurora%20Bay/);
+});
+
+test("card link supports keyboard navigation", async ({ page }) => {
+  await openRecommendWithFixtures(page, {
+    recommendations: recommendationResultVariants.six,
+  });
+  const link = page.getByRole("article").first().getByRole("link");
+  await link.focus();
+  await link.press("Enter");
+  await expect(page).toHaveURL(/\/mappings\?degree=Computer%20Science&uni=University%20of%20Aurora%20Bay/);
 });

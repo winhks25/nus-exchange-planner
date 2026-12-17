@@ -90,6 +90,14 @@ body {
 h2 { margin: 0; color: var(--card-foreground); font-weight: 500; line-height: 1.2; }
 .preview-shell { width: 100%; max-width: 1100px; margin: 0 auto; padding: 0 24px; }
 ${moduleCss}
+/* Mirror the card's Tailwind utilities in this CSS-only preview. */
+[data-slot="card"] { position: relative; }
+a[aria-label^="View mappings for "] {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  border-radius: inherit;
+}
 `;
 
 const { createElement } = await import("react");

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { Recommendation } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import styles from "./recommend.module.css";
@@ -33,7 +33,7 @@ export default function UniversityCard({
   const href = `/mappings?degree=${encodeURIComponent(degree)}&uni=${encodeURIComponent(university)}`;
 
   return (
-    <Card role="article" data-tier={tier} className={cn(styles.card, tierStyles[tier])}>
+    <Card role="article" data-tier={tier} className={cn("relative", styles.card, tierStyles[tier])}>
       <CardHeader className={styles.cardHeader}>
         <span className={styles.cardRank}>#{rank}</span>
         <div className={styles.cardHeading}>
@@ -56,12 +56,11 @@ export default function UniversityCard({
         </p>
       </CardContent>
 
-      <CardFooter className={styles.cardFooter}>
-        {/* Client navigation preserves the shared query cache. */}
-        <Link className={styles.cardAction} href={href}>
-          {"View Mappings -->"}
-        </Link>
-      </CardFooter>
+      <Link
+        href={href}
+        aria-label={`View mappings for ${university}`}
+        className="absolute inset-0 z-10 rounded-[inherit] focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-ring"
+      />
     </Card>
   );
 }
