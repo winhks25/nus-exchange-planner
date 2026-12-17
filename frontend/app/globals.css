@@ -32,6 +32,7 @@
   --gold: #ffc300;
   --silver: #f8f9fa;
 }
+
 @theme inline {
   --font-sans: var(--font-system);
   --color-background: var(--background);
@@ -110,6 +111,7 @@ h1 {
   line-height: 1.2;
   max-width: 700px;
   margin: 10px 0 16px;
+  color: var(--primary);
 }
 .hero>p:last-child {
   color: var(--foreground);

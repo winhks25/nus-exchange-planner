@@ -178,7 +178,7 @@ function MappingsContent() {
   return (
     <main>
       <div className="hero">
-        <h1>Module mappings.</h1>
+        <h1>Module Mappings</h1>
         <p>Explore qualifying NUS and partner course mappings for your degree and your preferred university.</p>
       </div>
 
