@@ -1,11 +1,16 @@
 /* Shared shell geometry: reference frame x18 y14, width 1745 at viewport 1888. */
 .frame {
+  --shell-top: 14px;
   max-width: 1745px;
   margin: 14px 18px 53px;
   background: var(--background);
 }
 
 .header {
+  position: sticky;
+  top: var(--shell-top);
+  z-index: 20;
+  background: var(--background);
   display: flex;
   align-items: center;
   height: 60px;
@@ -30,6 +35,13 @@
 
 /* Shared rail: divider at x303, icon x45 / text x83, first row y210. */
 .sideNav {
+  position: sticky;
+  top: calc(var(--shell-top) + 80px);
+  align-self: start;
+  max-height: calc(100dvh - var(--shell-top) - 100px);
+  overflow-y: auto;
+  z-index: 10;
+  background: var(--background);
   display: flex;
   flex-direction: column;
   align-items: stretch;
@@ -94,6 +106,7 @@
 /* Narrow screens keep a fluid frame; the sidebar phase finalizes these. */
 @media (max-width: 800px) {
   .frame {
+    --shell-top: 10px;
     margin: 10px 12px 24px;
   }
 
