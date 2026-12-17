@@ -414,6 +414,18 @@
   overflow: hidden;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .card {
+    transition: transform 180ms ease-out;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .card:hover {
+      transform: translateY(-3px) scale(1.02);
+    }
+  }
+}
+
 /* Rank 1 is the narrow centred card; lower tiers keep their reference widths. */
 .cardFeatured {
   width: 634px;
